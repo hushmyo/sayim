@@ -113,6 +113,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div class="msg" id="mesaj"></div>
  </div>
  <div class="card"><h3>Son kayıtlar</h3><div id="son"></div></div>
+ <div class="card" id="etCoklu"><h3>🏷 Etiket isteği (çoklu seçim)</h3><div class="msg" id="etcM">Seçili yerdeki okutulan malzemeler. Etiketi basılacakları işaretleyin, isteği Excel'e gönderin.</div><div class="row"><button class="b g" id="etcHep">Hepsini seç</button><button class="b g" id="etcTem">Temizle</button></div><div id="etcL"></div><button class="b" id="etcGon">Seçilenlerin etiketini iste (0)</button></div>
 </section>
 <!-- ============ ÖZET / KALAN ÜRÜN ============ -->
 <section id="s-oz">
@@ -120,7 +121,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
  <div class="card" id="cNok"><h3>Noksan (kayıtlı, okutulmadı) <span class="msg" id="nokN"></span> <a class="lnk" id="nokOkut">▶ Yeni barkod okut</a></h3><div class="msg">Bir satıra dokunursanız yalnız o sicil kopyalanır.</div><div id="noksan"></div><button class="b g" id="nokKop" style="margin-top:8px">Noksan sicilleri kopyala</button></div>
  <div class="card" id="cFaz"><h3>Fazla (okutuldu, burada kayıtlı değil) <span class="msg" id="fazN"></span></h3><div id="fazla"></div></div>
  <div class="card" id="cMuk"><h3>Mükerrer <span class="msg" id="mukN"></span></h3><div id="mukl"></div></div>
- <div class="card" id="cKap"><h3>Kapanış raporu</h3><div class="msg">Seçili yer / kişi için noksan, fazla ve mükerrer listesini tek metin olarak hazırlar.</div><button class="b" id="kapRap" style="margin-top:8px">Raporu hazırla ve kopyala</button><button class="b g hide" id="kapPay" style="margin-top:6px">Paylaş</button><button class="b g hide" id="kapDos" style="margin-top:6px">💾 Cihaza dosya olarak kaydet</button><button class="b g hide" id="kapOd" style="margin-top:6px">☁ OneDrive'a yükle</button><textarea id="kapT" class="giris hide" rows="10" readonly style="margin-top:8px;font-size:12px"></textarea></div>
+ <div class="card" id="cKap"><h3>Kapanış raporu</h3><div class="msg">Seçili yer / kişi için noksan, fazla ve mükerrer listesini tek metin olarak hazırlar.</div><button class="b" id="kapRap" style="margin-top:8px">Raporu hazırla ve kopyala</button><button class="b g hide" id="kapPay" style="margin-top:6px">Paylaş</button><button class="b g hide" id="kapDos" style="margin-top:6px">💾 Excel (.xlsx) olarak kaydet</button><button class="b g hide" id="kapOd" style="margin-top:6px">☁ OneDrive'a Excel yükle</button><textarea id="kapT" class="giris hide" rows="10" readonly style="margin-top:8px;font-size:12px"></textarea></div>
  <div class="card" id="cSay"><details><summary>Okutulanlar (yerinde) <span class="msg" id="sayN"></span></summary><div id="sayl"></div></details></div>
 </section>
 <!-- ============ YERLER / KİŞİLER + KİŞİ/YER LİSTESİ ============ -->
@@ -130,7 +131,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div class="row"><select id="kyK"><option value="sis">Sistem kaydına göre</option><option value="fiz">Fiziki sayıma göre</option></select><select id="kyD"></select></div>
   <div class="msg" id="kyS"></div><div id="yD"></div></div>
  <div class="card"><h3>Yerler / Kişiler</h3><input id="yara" placeholder="Ara…"><div id="yT"></div></div>
- <div class="card" id="cDr"><h3>Sayım durumu raporu (tüm yerler)</h3><div class="msg">Her yer / kişi için TAMAM, EKSİK ya da SAYILMADI durumunu tek metin olarak hazırlar; kopyalayabilir, cihaza kaydedebilir ya da OneDrive'a yükleyebilirsiniz.</div><button class="b" id="drRap" style="margin-top:8px">Durum raporunu hazırla</button><button class="b g hide" id="drKop" style="margin-top:6px">Kopyala</button><button class="b g hide" id="drDos" style="margin-top:6px">💾 Cihaza dosya olarak kaydet</button><button class="b g hide" id="drOd" style="margin-top:6px">☁ OneDrive'a yükle</button><textarea id="drT" class="giris hide" rows="10" readonly style="margin-top:8px;font-size:12px"></textarea></div>
+ <div class="card" id="cDr"><h3>Sayım durumu raporu (tüm yerler)</h3><div class="msg">Her yer / kişi için TAMAM, EKSİK ya da SAYILMADI durumunu tek metin olarak hazırlar; kopyalayabilir ya da Excel (.xlsx) dosyası olarak cihaza kaydedebilir / OneDrive'a yükleyebilirsiniz.</div><button class="b" id="drRap" style="margin-top:8px">Durum raporunu hazırla</button><button class="b g hide" id="drKop" style="margin-top:6px">Kopyala</button><button class="b g hide" id="drDos" style="margin-top:6px">💾 Excel (.xlsx) olarak kaydet</button><button class="b g hide" id="drOd" style="margin-top:6px">☁ OneDrive'a Excel yükle</button><textarea id="drT" class="giris hide" rows="10" readonly style="margin-top:8px;font-size:12px"></textarea></div>
 
 </section>
 <!-- ============ ÜRÜN ÖZETİ + MALZEME SORGU ============ -->
@@ -158,12 +159,12 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
  <div class="card"><h3>Yer / kişi bazında</h3><div class="msg">Çubuk: yerinde okutulan / sistemde kayıtlı. Bir satıra dokunun, o yere geçin.</div><div id="pnY" style="overflow-x:auto"></div></div>
  <div class="card"><h3>Bu cihaz</h3><div id="pnC"></div></div>
  <div class="card"><h3>Gönderim raporu</h3><div id="rpOz"></div><button class="b" id="rpSor">Excel'de durumu sorgula</button><button class="b g" id="rpKop">Raporu kopyala</button><div class="msg" id="rpM"></div><div id="rpL"></div></div>
- <div class="card"><h3>Bağlı cihazlar / kullanıcılar</h3><button class="b g" id="cihSor">Cihazları getir</button><button class="b g" id="cihPin" style="margin-top:6px">🔒 Liste PIN'i belirle / değiştir</button><div class="msg">PIN yalnız bu telefonda listeyi gizler (rahatlık içindir, güvenlik duvarı değildir).</div><div id="cihL"></div></div>
+ <div class="card"><h3>Bağlı cihazlar / kullanıcılar</h3><button class="b g" id="cihSor">Cihazları getir</button><div id="cihL"></div></div>
  <div class="card"><h3>Günlük (son 100 olay)</h3><div id="glogL"></div></div>
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Uygulama sürümü: v20</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Uygulama sürümü: v21</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -323,12 +324,8 @@ async function cihazaKaydet(m,ad){if(!m)return;const blob=new Blob(['\ufeff'+m],
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ad});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function onedriveYukle(m,ad,b){if(!m)return;const yz=b.textContent;try{const jt=await belirtec();await txtYukle(mobYol('Raporlar/'+ad),'\ufeff'+m,jt,'rename');b.textContent='Yüklendi ✓ (Mobil/Raporlar)'}catch(e){b.textContent='Yüklenemedi: '+(e.message||e)}setTimeout(()=>b.textContent=yz,3500)}
-$('kapDos').onclick=()=>cihazaKaydet($('kapT').value,dosyaAd('Sayim-Rapor'));
-$('kapOd').onclick=e=>onedriveYukle($('kapT').value,dosyaAd('Sayim-Rapor'),e.currentTarget);
 $('drRap').onclick=()=>{const m=yerDurumMetni();$('drT').value=m;['drT','drKop','drDos','drOd'].forEach(i=>$(i).classList.remove('hide'))};
 $('drKop').onclick=async e=>{await kopya($('drT').value);const b=e.currentTarget;b.textContent='Kopyalandı ✓';setTimeout(()=>b.textContent='Kopyala',2000)};
-$('drDos').onclick=()=>cihazaKaydet($('drT').value,dosyaAd('Sayim-Durum'));
-$('drOd').onclick=e=>onedriveYukle($('drT').value,dosyaAd('Sayim-Durum'),e.currentTarget);
 async function kopya(s){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}}
 $('nokKop').onclick=async()=>{const y=yerAdi();if(!y)return;const o=yerOzet(y);await kopya(o.nok.map(r=>r[1]).join('\n'));$('nokKop').textContent='Kopyalandı ('+o.nok.length+' sicil)';setTimeout(()=>$('nokKop').textContent='Noksan sicilleri kopyala',2000)};
 document.addEventListener('click',async e=>{if(e.target.closest&&e.target.closest('button'))return;const d=e.target.closest&&e.target.closest('[data-cp]');if(d){await kopya(d.dataset.cp);Application_toast('Kopyalandı: '+d.dataset.cp)}});
@@ -634,7 +631,7 @@ function mukUyari(ik,sicil){let u=$('mukU');if(!u){u=document.createElement('div
  u.innerHTML='⚠ '+esc(sicil)+' daha önce başka yerde okutulmuş<br><small style="font-weight:400">'+esc(ilkMetin(ik))+' · kapatmak için dokunun</small>';u.classList.remove('hide');clearTimeout(mukUyari.t);mukUyari.t=setTimeout(()=>u.classList.add('hide'),7000);try{if(navigator.vibrate)navigator.vibrate([200,80,200,80,200])}catch(_){}}
 function yerKodu(v){v=String(v||'').trim();let m=/^YER:(.+)$/i.exec(v);if(m)return m[1];m=/[?&]y=([^&#\s]+)/i.exec(v);if(m){try{return decodeURIComponent(m[1])}catch(_){return m[1]}}return null}
 function yerEtiketMi(v){const pk=yerKodu(v);if(pk===null)return false;const m=[0,pk];const k=normAd(m[1]);let y=yerler.find(x=>normAd(x)===k);if(!y){const c=yerler.filter(x=>{const n=normAd(x);return n.includes(k)||k.includes(n)});if(c.length===1)y=c[0]}const tt=Date.now();if(k===cam.son&&tt-cam.sonT<2500)return true;cam.son=k;cam.sonT=tt;if(y){yerSec(y);$('camH').textContent='Yer seçildi: '+y;$('mesaj').className='msg ok';$('mesaj').textContent='Yer seçildi: '+y;if(!cam.sur)camKapat()}else{$('camH').textContent='Bu yer listede yok: '+m[1]}return true}
-function camBulundu(v){if(yerEtiketMi(v))return;const s=duzelt(v);if(!s)return;const t=Date.now();if(s===cam.son&&t-cam.sonT<2500)return;cam.son=s;cam.sonT=t;$('sicil').value=s;$('camH').textContent='Okundu: '+s;ekle().then(()=>{if(!cam.sur)camKapat()})}
+function camBulundu(v){if(yerEtiketMi(v))return;const s=duzelt(v);if(!s)return;const t=Date.now();if(s===cam.son&&t-cam.sonT<2500)return;cam.son=s;cam.sonT=t;$('sicil').value=s;if(!yerAdi()){camKapat();$('mesaj').className='msg er';$('mesaj').textContent='Okundu: '+s+' – önce sayım yerini / kişiyi seçin, sonra Kaydet\'e basın.';try{$('yer').focus()}catch(_){}return}$('camH').textContent='Okundu: '+s;ekle().then(()=>{if(!cam.sur)camKapat()})}
 let camIdle=null;
 const C128=["212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312", "132212", "221213", "221312", "231212", "112232", "122132", "122231", "113222", "123122", "123221", "223211", "221132", "221231", "213212", "223112", "312131", "311222", "321122", "321221", "312212", "322112", "322211", "212123", "212321", "232121", "111323", "131123", "131321", "112313", "132113", "132311", "211313", "231113", "231311", "112133", "112331", "132131", "113123", "113321", "133121", "313121", "211331", "231131", "213113", "213311", "213131", "311123", "311321", "331121", "312113", "312311", "332111", "314111", "221411", "431111", "111224", "111422", "121124", "121421", "141122", "141221", "112214", "112412", "122114", "122411", "142112", "142211", "241211", "221114", "413111", "241112", "134111", "111242", "121142", "121241", "114212", "124112", "124211", "411212", "421112", "421211", "212141", "214121", "412121", "111143", "111341", "131141", "114113", "114311", "411113", "411311", "113141", "114131", "311141", "411131", "211412", "211214", "211232", "2331112"];
 const C39={"0": "000110100", "1": "100100001", "2": "001100001", "3": "101100000", "4": "000110001", "5": "100110000", "6": "001110000", "7": "000100101", "8": "100100100", "9": "001100100", "A": "100001001", "B": "001001001", "C": "101001000", "D": "000011001", "E": "100011000", "F": "001011000", "G": "000001101", "H": "100001100", "I": "001001100", "J": "000011100", "K": "100000011", "L": "001000011", "M": "101000010", "N": "000010011", "O": "100010010", "P": "001010010", "Q": "000000111", "R": "100000110", "S": "001000110", "T": "000010110", "U": "110000001", "V": "011000001", "W": "111000000", "X": "010010001", "Y": "110010000", "Z": "011010000", "-": "010000101", ".": "110000100", " ": "011000100", "*": "010010100", "$": "010101000", "/": "010100010", "+": "010001010", "%": "000101010"};
@@ -769,9 +766,9 @@ function cvDene(cx,w,h){const id=cx.getImageData(0,0,w,h).data,lum=new Uint8Clam
 async function camAc(){$('camK').classList.remove('hide');cam.akt=true;clearTimeout(camIdle);$('camH').textContent=cam.stream?'Kamera hazırlanıyor…':'Kamera açılıyor… (ilk seferde birkaç saniye sürebilir)';
  try{
   const bd='BarcodeDetector'in window;
-  if(!bd)await zxHazir();
+  if(!bd)zxHazir();
   // izin bir kez istenir: akım açık kalır, kapatınca sadece gizlenir
-  if(!(cam.stream&&cam.stream.getVideoTracks().some(t=>t.readyState==='live')))cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});
+  if(!(cam.stream&&cam.stream.getVideoTracks().some(t=>t.readyState==='live')))cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
   const v=$('camV');v.srcObject=cam.stream;await v.play();
   try{const tr=cam.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
   $('camH').textContent='Barkodu çerçeveye getirin (düz tutun, 15-25 cm). Okumazsa "Fotoğraf çek ve oku"ya basın.';
@@ -847,7 +844,7 @@ async function kayitIptal(){const k=kayit.find(x=>x.kimlik===dzId);if(!k)return;
 async function cihazBildir(zorla){if(!hesap||!navigator.onLine)return;if(!zorla&&Date.now()-sonBildir<120000)return;sonBildir=Date.now();
  try{const jt=await belirtec();const ad=(temiz(LS.get('cihaz',''))||'adsiz').replace(/[^\w-]/g,'')||'adsiz',tr=cihazTur(),n=new Date();
   const c=d=>kayit.filter(k=>k.durum===d).length;
-  const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=v20','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
+  const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=v21','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
   await txtYukle(mobYol('Cihazlar/'+ad+'_'+tr.replace(/\W/g,'')+'.txt'),m,jt,'replace')}catch(e){}}
 async function listeKlasor(yol,jt){let u=gUrl(yol)+':/children?$select=name,size,lastModifiedDateTime&$top=999',o=[];while(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+jt}});if(r.status===404)return[];if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();o.push(...j.value);u=j['@odata.nextLink']||null}return o}
 const yasS=ms=>{const d=Math.max(0,Math.round(ms/60000));return d<1?'şimdi':d<60?d+' dk önce':d<1440?Math.round(d/60)+' sa önce':Math.round(d/1440)+' gün önce'};
@@ -868,10 +865,7 @@ async function rpSor(){if(!hesap||!navigator.onLine){$('rpM').textContent='Giri�
   const blok=(ad,L,c)=>L.length?'<div class="msg" style="margin-top:8px"><b>'+ad+'</b></div>'+L.slice(0,40).map(([k,m])=>'<div class="it '+c+'"><b>'+esc(k.sicil||k.malzeme)+'</b> <span class="msg">'+esc(k.yer)+' · '+k.tarih+' '+k.saat+'</span><small>'+esc(m)+'</small></div>').join(''):'';
   $('rpL').innerHTML='<div class="kv"><b>Gelen klasörü (herkesten)</b><span>'+ge.length+' dosya'+(ge.length?' · en eskisi '+yasS(eskiG):'')+'</span><b>İşlendi klasörü</b><span>'+isl.length+' dosya</span><b>Hata klasörü</b><span>'+ha.length+' dosya</span><b>Bu telefonun kayıtları</b><span>işlendi '+sat.islendi.length+' · gelende '+sat.gelen.length+' · hata '+sat.hata.length+' · bulunamadı '+sat.yok.length+' · telefonda '+sat.bek.length+'</span><b>Sorgu zamanı</b><span>'+zS(Date.now())+'</span></div>'+blok('Bulunamayanlar',sat.yok,'muk')+blok('Hata klasöründekiler',sat.hata,'muk')+blok('Gelen kutusunda bekleyenler (Excel açık değil / 2 dk içinde alır)',sat.gelen,'faz')+blok('Telefonda bekleyen / hatalı',sat.bek,'faz');
   $('rpM').textContent='Tamam. '+(ge.length&&eskiG>600000?'Uyarı: Gelen kutusundaki dosyalar 10 dakikadan eski; Excel açık mı?':'')}catch(e){$('rpM').textContent='Sorgulanamadı: '+e.message}}
-async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sayim|'+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function pinSor(){const h=LS.get('cihPin','');if(!h)return true;const p=prompt('Cihaz listesi PIN\'i:');if(p===null)return false;if(await pinHash(p)===h)return true;alert('PIN yanlış.');return false}
-$('cihPin').onclick=async()=>{if(!(await pinSor()))return;const p=prompt('Yeni PIN (boş bırakırsanız PIN kalkar):');if(p===null)return;if(p===''){LS.set('cihPin','');alert('PIN kaldırıldı.');return}LS.set('cihPin',await pinHash(p));alert('PIN belirlendi.')};
-async function cihSor(){if(!(await pinSor())){$('cihL').innerHTML='<div class="msg">PIN gerekli.</div>';return}
+async function cihSor(){
 if(!hesap||!navigator.onLine){$('cihL').innerHTML='<div class="msg">Giriş ve internet gerekli.</div>';return}$('cihL').innerHTML='<div class="msg">Okunuyor…</div>';
  try{const jt=await belirtec();const L=(await listeKlasor(mobYol('Cihazlar'),jt)).filter(f=>/\.txt$/i.test(f.name));const o=[];
   for(const f of L){try{const r=await fetch(gUrl(mobYol('Cihazlar/'+f.name))+':/content',{headers:{Authorization:'Bearer '+jt}});if(!r.ok)continue;const v={};for(const ln of(await r.text()).split(/\r?\n/)){const i=ln.indexOf('=');if(i>0)v[ln.slice(0,i)]=ln.slice(i+1)}v._yas=Date.now()-new Date(f.lastModifiedDateTime);v._d=f.lastModifiedDateTime;o.push(v)}catch(e){}}
@@ -891,7 +885,7 @@ function yapistir(id,sonra){const el=$(id);const ver=t=>{const v=panoTemiz(t);if
 for(const id of ['sicil','sq'])$(id).addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');e.preventDefault();const v=panoTemiz(t);const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))});
 $('yap').onclick=()=>yapistir('sicil');$('yapQ').onclick=()=>yapistir('sq');
 setTimeout(kamHazirla,800);
-$('kam').onclick=()=>{if(!yerAdi()){$('mesaj').className='msg er';$('mesaj').textContent='Önce sayım yerini / kişiyi seçin (yazdıklarınız silinmez, yeri seçince Kaydet\'e basın).';$('yer').focus();return}camAc()};
+$('kam').onclick=()=>camAc();
 $('camX').onclick=camKapat;$('camS').onclick=()=>{cam.sur=!cam.sur;$('camS').textContent='Sürekli: '+(cam.sur?'AÇIK':'KAPALI')};
 $('sq').addEventListener('input',sorgu);$('ara').addEventListener('input',liste);
 window.addEventListener('online',()=>{gonder(false);medKyGonder(false);dzGonder(false);etGonder(false);cihazBildir(true)});setInterval(()=>{gonder(false);medKyGonder(false);dzGonder(false);etGonder(false);cihazBildir(false)},60000);setTimeout(()=>cihazBildir(true),4000);$('girBanB').onclick=()=>$('giris').click();
@@ -912,4 +906,75 @@ window.addEventListener('online',()=>{gonder(false);medKyGonder(false);dzGonder(
 // ?y= bağlantısı (QR etiket): yer seçilir
 (function(){let q=null;try{q=new URLSearchParams(location.search).get('y')}catch(_){}if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(_){}
  let n=0;const dene=()=>{if(yerler.length||n>12){cam.sur=true;if(!yerEtiketMi('YER:'+q)){$('mesaj').className='msg er';$('mesaj').textContent='Bu yer listede yok: '+q}return}n++;setTimeout(dene,500)};setTimeout(dene,700)})();
+
+// ---------- minimal XLSX üretici (zip "store" + CRC32; harici kütüphane yok) ----------
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipKur(dosyalar){const te=new TextEncoder(),P=[],C=[];let of=0;const z=new Date(),dt=((z.getFullYear()-1980)<<9)|((z.getMonth()+1)<<5)|z.getDate(),tm=(z.getHours()<<11)|(z.getMinutes()<<5)|(z.getSeconds()>>1);
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+ for(const [ad,ic] of dosyalar){const n=te.encode(ad),d=te.encode(ic),c=crc32(d);
+  const lh=[0x50,0x4b,3,4,...u16(20),...u16(0x800),...u16(0),...u16(tm),...u16(dt),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0)];
+  P.push(new Uint8Array(lh),n,d);
+  C.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(tm),...u16(dt),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(of)]),n);
+  of+=lh.length+n.length+d.length}
+ let cs=0;for(const x of C)cs+=x.length;
+ const e=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(dosyalar.length),...u16(dosyalar.length),...u32(cs),...u32(of),0,0]);
+ return new Blob([...P,...C,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xmlK(v){return String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function xlsCol(i){let t='';i++;while(i>0){const m=(i-1)%26;t=String.fromCharCode(65+m)+t;i=Math.floor((i-1)/26)}return t}
+// sayfalar: [{ad, satir:[[...]], baslik:satır numarası dizisi (kalın), gen:[genişlikler]}]
+function xlsxKur(sayfalar){const f=[];
+ f.push(['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sayfalar.map((x,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>']);
+ f.push(['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+ f.push(['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sayfalar.map((x,i)=>'<sheet name="'+xmlK(x.ad.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>']);
+ f.push(['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sayfalar.map((x,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sayfalar.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+ f.push(['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>']);
+ sayfalar.forEach((x,si)=>{const bs=new Set(x.baslik||[]);let r='';
+  x.satir.forEach((sa,ri)=>{r+='<row r="'+(ri+1)+'">'+sa.map((v,ci)=>{const a=xlsCol(ci)+(ri+1);if(v==null||v==='')return'';const st=bs.has(ri)?1:2;return'<c r="'+a+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xmlK(v)+'</t></is></c>'}).join('')+'</row>'});
+  const gen=x.gen||[];
+  f.push(['xl/worksheets/sheet'+(si+1)+'.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+(x.dondur?'<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+x.dondur+'" topLeftCell="A'+(x.dondur+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>':'')+(gen.length?'<cols>'+gen.map((g,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+g+'" customWidth="1"/>').join('')+'</cols>':'')+'<sheetData>'+r+'</sheetData></worksheet>'])});
+ return zipKur(f)}
+const SAHA_BAS=['No','Yer / Kişi','Tarih','Saat','Durum','Malzeme Adı (elle – sicilsiz)','Not / Fazla Açıklama','SİCİL NO / BARKOD (okutun)','Cinsi','Marka','Model','Açıklama','Ek Özellik','Kayıtlı Yer / Kişi','Sicil No','Bar_Kod','Zimmet Tarihi','Fiş No','Zimmet'];
+const SAHA_GEN=[6,26,11,8,22,26,26,20,16,14,16,28,20,26,16,16,12,12,22];
+function sahaSatir(k,d,i){const r=d&&d.r;return[i+1,k.yer,k.tarih,k.saat,d?d.t:'',k.malzeme,k.not,k.sicil,r?r[4]:'',r?r[6]:'',r?r[7]:'',r?r[3]:'',r?r[5]:'',r?r[9]:'',r?r[1]:'',r?r[2]:'',r?r[13]:'',r?r[12]:'',r?r[11]:'']}
+function kapanisXlsx(){const y=yerAdi();if(!y)return null;const o=yerOzet(y),tum=norm(y)===TUMN,n=norm(y),z=new Date();
+ const ozet=[['SAYIM KAPANIŞ RAPORU'],['Yer / Kişi',y],['Tarih',tarihTR(z)+' '+saatTR(z)],['Cihaz',LS.get('cihaz','')],[],['Kayıtlı',o.kay],['Okutulan',o.okut],['Yerinde',o.yerinde],['Noksan',o.nok.length],['Fazla',o.faz],['Mükerrer',o.muk]];
+ const hepsi=[],muk=[],faz=[];let i=0;for(const k of kayit){if(!tum&&norm(k.yer)!==n)continue;const d=o.ds.get(k.kimlik);const sa=sahaSatir(k,d,i++);hepsi.push(sa);if(d.t==='MÜKERRER'){const q=ilkOku(duzelt(k.sicil),k.kimlik);muk.push(sa.concat([q?ilkMetin(q):'']))}else if(d.c==='faz'||d.c==='yer')faz.push(sa)}
+ const nokB=['No','Sicil No','Bar_Kod','Cinsi','Marka','Model','Açıklama','Ek Özellik','Kayıtlı Yer / Kişi','Kime verildi / kimde','Zimmet Tarihi','Fiş No'];
+ const nok=o.nok.map((r,j)=>[j+1,r[1],r[2],r[4],r[6],r[7],r[3],r[5],r[9],r[11],r[13],r[12]]);
+ return xlsxKur([{ad:'Özet',satir:ozet,baslik:[0],gen:[18,40]},
+  {ad:'FizikiSahaSayım',satir:[SAHA_BAS].concat(hepsi),baslik:[0],gen:SAHA_GEN,dondur:1},
+  {ad:'Noksan',satir:[nokB].concat(nok),baslik:[0],gen:[6,16,16,16,14,16,28,20,26,22,12,12],dondur:1},
+  {ad:'Fazla',satir:[SAHA_BAS].concat(faz),baslik:[0],gen:SAHA_GEN,dondur:1},
+  {ad:'Mükerrer',satir:[SAHA_BAS.concat(['İlk okutma'])].concat(muk),baslik:[0],gen:SAHA_GEN.concat([30]),dondur:1}])}
+function durumXlsx(){const ds=hesaplaTum();const ad=new Map();for(const a of yerler)ad.set(norm(a),a);for(const [n,l] of yerSet){if(!ad.has(n)){const r=l.find(x=>norm(x[9])===n)||l[0];ad.set(n,norm(r[9])===n?r[9]:r[11])}}
+ const st=new Map();for(const k of kayit){const n=norm(k.yer);const s=st.get(n)||st.set(n,{o:0,y:0,f:0,m:0}).get(n);s.o++;const d=ds.get(k.kimlik);if(d.t==='YERİNDE')s.y++;else if(d.t==='MÜKERRER')s.m++;else if(d.c==='faz'||d.c==='yer')s.f++}
+ const sat=[...ad.entries()].sort((a,b)=>a[1].localeCompare(b[1],'tr')).map(x=>({ad:x[1],k:(yerSet.get(x[0])||[]).length,s:st.get(x[0])||{o:0,y:0,f:0,m:0}})).filter(x=>x.k>0||x.s.o>0);
+ const z=new Date();const rows=[['Yer / Kişi','Durum','Kayıtlı','Okutulan','Yerinde','Noksan','Fazla','Mükerrer']];
+ for(const x of sat){const d=yerDurum(x.k,x.s);rows.push([x.ad,d.t,x.k,x.s.o,x.s.y,Math.max(0,x.k-x.s.y),x.s.f,x.s.m])}
+ return xlsxKur([{ad:'Durum',satir:[['SAYIM DURUM RAPORU – '+tarihTR(z)+' '+saatTR(z)]].concat([[]],rows),baslik:[2],gen:[34,16,10,10,10,10,10,10],dondur:3}])}
+async function cihazaXlsx(blob,ad){
+ try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:ad,types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});const w=await h.createWritable();await w.write(blob);await w.close();Application_toast('Kaydedildi');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const f=new File([blob],ad,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ad});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function xlsxYukle(yol,blob,jt){const r=await fetch(gUrl(yol)+':/content?@microsoft.graph.conflictBehavior=rename',{method:'PUT',headers:{Authorization:'Bearer '+jt,'Content-Type':blob.type},body:blob});if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('HTTP '+r.status+' '+m)}}
+async function odXlsx(blob,ad,b){const yz=b.textContent;try{const jt=await belirtec();await xlsxYukle(mobYol('Raporlar/'+ad),blob,jt);b.textContent='Yüklendi ✓ (Mobil/Raporlar)'}catch(e){b.textContent='Yüklenemedi: '+(e.message||e)}setTimeout(()=>b.textContent=yz,3500)}
+function xlsAd(on){return on+'-'+damga(new Date())+'.xlsx'}
+$('kapDos').onclick=()=>{const b=kapanisXlsx();if(b)cihazaXlsx(b,xlsAd('Sayim-Rapor'))};
+$('kapOd').onclick=e=>{const b=kapanisXlsx();if(b)odXlsx(b,xlsAd('Sayim-Rapor'),e.currentTarget)};
+$('drDos').onclick=()=>cihazaXlsx(durumXlsx(),xlsAd('Sayim-Durum'));
+$('drOd').onclick=e=>odXlsx(durumXlsx(),xlsAd('Sayim-Durum'),e.currentTarget);
+
+// ---- sayım ekranında çoklu etiket isteği
+const etSec=new Set();
+function etcCiz(){const y=yerAdi(),n=norm(y),L=$('etcL');if(!L)return;if(!y){L.innerHTML='<div class="msg">Önce yer / kişi seçin.</div>';etcSay();return}
+ const gor=new Set(),ds=hesaplaTum(),a=[];for(const k of kayit){if(norm(k.yer)!==n)continue;const d=ds.get(k.kimlik);const r=d&&d.r;const sc=r?r[1]:duzelt(k.sicil);if(!sc||gor.has(sc))continue;gor.add(sc);a.push([sc,r?[r[4],r[6],r[7]].filter(Boolean).join(' '):(k.malzeme||'')])}
+ L.innerHTML=a.slice().reverse().map(x=>'<label class="it" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" data-etc="'+esc(x[0])+'"'+(etSec.has(x[0])?' checked':'')+' style="width:22px;height:22px;flex:none"><span><b>'+esc(x[0])+'</b> '+esc(x[1])+'</span></label>').join('')||'<div class="msg">Bu yerde okutulmuş malzeme yok.</div>';etcSay()}
+function etcSay(){const b=$('etcGon');if(b)b.textContent='Seçilenlerin etiketini iste ('+etSec.size+')'}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-etc]');if(!c)return;if(c.checked)etSec.add(c.dataset.etc);else etSec.delete(c.dataset.etc);etcSay()});
+$('etcHep').onclick=()=>{document.querySelectorAll('[data-etc]').forEach(c=>{c.checked=true;etSec.add(c.dataset.etc)});etcSay()};
+$('etcTem').onclick=()=>{etSec.clear();document.querySelectorAll('[data-etc]').forEach(c=>c.checked=false);etcSay()};
+$('etcGon').onclick=()=>{if(!etSec.size){Application_toast('Önce malzeme seçin');return}const n=etSec.size;for(const sc of [...etSec])etIstek(sc);etSec.clear();etcCiz();Application_toast(n+' etiket isteği verildi')};
+setInterval(()=>{const s=$('s-say');if(s&&s.classList.contains('on')){const y=yerAdi()+'|'+kayit.length;if(etcCiz.son!==y){etcCiz.son=y;etcCiz()}}},1500);
 </script></body></html>

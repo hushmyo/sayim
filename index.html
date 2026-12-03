@@ -109,8 +109,8 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div id="adBlok">
   <label>Malzeme Adı (elle – sicilsiz)</label><div class="yw"><input id="ad" class="giris" autocomplete="off" placeholder="yazın veya ▼ ile listeden seçin"><button class="xl" id="adA" type="button" title="Liste">▼</button></div><div id="adO" class="oner hide"></div>
   </div>
-  <div class="row"><button class="b g" id="temizle">Hepsini temizle</button><button class="b g" id="etYb">🏷 Etiketi yeniden bas</button></div>
   <button class="b y" id="ekle" style="padding:15px;font-size:17px">Kaydet (Enter)</button>
+  <div class="row"><button class="b g" id="temizle">Hepsini temizle</button><button class="b g" id="etYb">🏷 Etiketi yeniden bas</button></div>
   <div class="msg" id="mesaj"></div>
  </div>
  <div class="card"><h3>Son kayıtlar</h3><div id="son"></div></div>
@@ -165,7 +165,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Uygulama sürümü: v26</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Uygulama sürümü: v27</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -404,7 +404,8 @@ function hepsi(){yPosGuncelle();if(yerAdi()!==sonYerS){const oncekiYer=sonYerS;s
 // ---------- ekleme ----------
 let sonS='',sonZ=0;
 function sicilGoster(){const v=duzelt($('sicil').value);if(v&&v!==$('sicil').value)$('sicil').value=v}
-async function ekle(){if(yerKodu($('sicil').value)!==null){const v=$('sicil').value.trim();$('sicil').value='';cam.sur=true;if(!yerEtiketMi(v)){$('mesaj').className='msg er';$('mesaj').textContent='Bu yer listede yok: '+v}return}sicilGoster();const yer=yerAdi(),sicil=duzelt($('sicil').value),ad=temiz($('ad').value);
+async function ekle(){if(yerKodu($('sicil').value)!==null){const v=$('sicil').value.trim();$('sicil').value='';cam.sur=true;if(!yerEtiketMi(v)){$('mesaj').className='msg er';$('mesaj').textContent='Bu yer listede yok: '+v}return}{const raw=$('sicil').value.trim();if(adMi(raw)){const y0=yerMetinDene(raw);$('sicil').value='';if(y0){yerSec(y0);$('mesaj').className='msg ok';$('mesaj').textContent='Yer seçildi: '+y0}else{$('yer').value=raw;hepsi();$('yer').focus();$('mesaj').className='msg er';$('mesaj').textContent='Yer / kişi bulunamadı: "'+raw+'" – listeden seçin'}return}}
+ sicilGoster();const yer=yerAdi(),sicil=duzelt($('sicil').value),ad=temiz($('ad').value);
  if(!sicil&&!ad){$('sicil').focus();return}
  if(!LS.get('cihaz','')){$('mesaj').className='msg er';$('mesaj').textContent='Önce Ayarlar bölümünde kullanıcı / cihaz adını yazıp Kaydet\'e basın.';document.querySelector('nav button[data-s=s-ay]').click();setTimeout(()=>$('cihaz').focus(),50);return}
  if(!yer){$('mesaj').className='msg er';$('mesaj').textContent='Önce sayım yerini / kişiyi seçin (yazdıklarınız silinmez, yeri seçince Kaydet\'e basın).';$('yer').focus();return}
@@ -413,7 +414,7 @@ async function ekle(){if(yerKodu($('sicil').value)!==null){const v=$('sicil').va
   k0.sicil=sicil;k0.malzeme=ad;k0.not=$('not').value||k0.not||'';k0.yer=yer;if(gitti0){k0.xl={yer,sicil,malzeme:ad};dzK.push({kimlik:k0.kimlik,ad:k0.kimlik+'_d'+Date.now()+'.txt',metin:dzMetin('duzelt',k0,xl0),deneme:0,ts:Date.now()});await dzKaydet();gLog('düzeltme',k0.kimlik,'kuyrukta',(xl0.sicil||xl0.malzeme)+' → '+(sicil||ad))}else{k0.durum='bekliyor';k0.deneme=0;k0.hata='';k0.ts=Date.now()}
   try{await dbYaz(k0)}catch(e){$('mesaj').className='msg er';$('mesaj').textContent='KAYIT SAKLANAMADI: '+e.message;return}
   dzId=null;notZorla=false;$('dzBan').classList.add('hide');$('sicil').value='';$('ad').value='';$('not').value='';$('mesaj').className='msg ok';$('mesaj').textContent='Düzeltildi: '+(sicil||ad)+' – '+d0.t;hepsi();$('sicil').focus();dzGonder(true);if(gecSn()>0)setTimeout(()=>gonder(false),(gecSn()+2)*1000);else gonder(false);return}}
- const t=Date.now();if(sicil&&sicil===sonS&&t-sonZ<1500){$('sicil').value='';return}sonS=sicil;sonZ=t;
+ const t=Date.now();if(sicil&&sicil===sonS&&t-sonZ<900){$('sicil').value='';return}sonS=sicil;sonZ=t;
  const gor=new Set(kayit.map(k=>duzelt(k.sicil)).filter(Boolean));const d=durum(sicil,ad,yer,gor);
  let nt=$('not').value;if(!nt){if(d.t==='FAZLA – başka yerde kayıtlı')nt='Başka odadan geldi';else if(d.t==='FAZLA – raporda yok')nt='Sistemde kaydı yok'}
  const n=new Date();
@@ -638,9 +639,12 @@ function yerKodu(v){v=String(v||'').trim();let m=/^YER:(.+)$/i.exec(v);if(m)retu
  /* etikette yalnız yer adı (AMBARDA gibi, ASCII büyük harf) */
  if(/^[A-Za-zÇĞİIıÖŞÜçğöşü0-9 *-]{3,80}$/.test(v)&&/[A-Za-zÇĞİıÖŞÜçğöşü]{3}/.test(v)){const a=yerAnah(v);if(a&&yerler.some(x=>yerAnah(x)===a))return v}
  return null}
+function adMi(r){r=String(r||'').trim();return r.length>=3&&!/[0-9]/.test(r)&&/[A-Za-zÇĞİıÖŞÜçğöşü]{3}/.test(r)}
+function yerMetinDene(raw){const k=yerAnah(raw);if(!k)return null;let y=yerler.find(x=>yerAnah(x)===k);if(!y){const c=yerler.filter(x=>{const a=yerAnah(x);return a&&(a.includes(k)||k.includes(a))});if(c.length===1)y=c[0]}return y||null}
 function yerAnah(t){return String(t||'').replace(/İ/g,'I').replace(/ı/g,'I').replace(/Ş/g,'S').replace(/ş/g,'S').replace(/Ğ/g,'G').replace(/ğ/g,'G').replace(/Ü/g,'U').replace(/ü/g,'U').replace(/Ö/g,'O').replace(/ö/g,'O').replace(/Ç/g,'C').replace(/ç/g,'C').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function yerEtiketMi(v){const pk=yerKodu(v);if(pk===null)return false;const m=[0,pk];const k=normAd(m[1]);let y=yerler.find(x=>normAd(x)===k)||yerler.find(x=>yerAnah(x)===yerAnah(pk));if(!y){const c=yerler.filter(x=>{const n=normAd(x);return n.includes(k)||k.includes(n)});if(c.length===1)y=c[0]}const tt=Date.now();if(k===cam.son&&tt-cam.sonT<2500)return true;cam.son=k;cam.sonT=tt;if(y){yerSec(y);$('camH').textContent='Yer seçildi: '+y;$('mesaj').className='msg ok';$('mesaj').textContent='Yer seçildi: '+y;if(!cam.sur)camKapat()}else{$('camH').textContent='Bu yer listede yok: '+m[1]}return true}
 function camBulundu(v){if(yerEtiketMi(v))return;
+ if(adMi(v)){const y0=yerMetinDene(v);if(y0){yerSec(y0);$('camH').textContent='Yer seçildi: '+y0;$('mesaj').className='msg ok';$('mesaj').textContent='Yer seçildi: '+y0;return}}
  if(!yerAdi()){const raw=String(v).trim(),k=normAd(raw);if(!k)return;const t0=Date.now();if(k===cam.son&&t0-cam.sonT<2500)return;cam.son=k;cam.sonT=t0;
   let y=yerler.find(x=>normAd(x)===k);if(!y){const c=yerler.filter(x=>{const n=normAd(x);return n&&(n.includes(k)||k.includes(n))});if(c.length===1)y=c[0]}
   if(y){yerSec(y);$('camH').textContent='Yer seçildi: '+y+' – şimdi sicili okutun';$('mesaj').className='msg ok';$('mesaj').textContent='Yer seçildi: '+y;return}
@@ -648,7 +652,7 @@ function camBulundu(v){if(yerEtiketMi(v))return;
   $('camH').textContent=w;$('mesaj').className='msg er';$('mesaj').textContent=w;try{ses('er')}catch(_){}return}
  const s=duzelt(v);if(!s)return;let dd=null;try{dd=durum(s,'',yerAdi(),new Set())}catch(_){dd={r:1}}
  if(!(dd&&dd.r)){const t1=Date.now();if(!(cam.cf===s&&t1-cam.cfT<2500)){cam.cf=s;cam.cfT=t1;$('camH').textContent='Okundu: '+s+' – sistemde bulunamadı; yarım okunmuş olabilir, barkodu tekrar tutun (doğrulanıyor)';return}cam.cf=null}
- const t=Date.now();if(s===cam.son&&t-cam.sonT<2500)return;cam.son=s;cam.sonT=t;$('sicil').value=s;if(!yerAdi()){camKapat();$('mesaj').className='msg er';$('mesaj').textContent='Okundu: '+s+' – önce sayım yerini / kişiyi seçin, sonra Kaydet\'e basın.';try{$('yer').focus()}catch(_){}return}$('camH').textContent=camBilgi(s,dd);ekle().then(()=>{if(!cam.sur)camKapat()})}
+ const t=Date.now();if(s===cam.son&&t-cam.sonT<1800)return;cam.son=s;cam.sonT=t;$('sicil').value=s;if(!yerAdi()){camKapat();$('mesaj').className='msg er';$('mesaj').textContent='Okundu: '+s+' – önce sayım yerini / kişiyi seçin, sonra Kaydet\'e basın.';try{$('yer').focus()}catch(_){}return}$('camH').textContent=camBilgi(s,dd);ekle().then(()=>{if(!cam.sur)camKapat()})}
 $('etYb').onclick=()=>{const q=duzelt($('sicil').value)||window.sayKartSicil||'';if(!q){Application_toast('Önce bir sicil okutun');return}etIstek(q);Application_toast('Etiket isteği verildi: '+q)};
 function camBilgi(q,dd){const r=dd&&dd.r;if(!r)return 'Okundu: '+q+' (sistemde yok)';const a=[r[3],r[4],r[6],r[7]].filter(x=>x&&String(x).trim());return 'Okundu: '+q+' — '+a.join(' · ')+(r[9]?' · '+r[9]:'')}
 let camIdle=null;
@@ -863,7 +867,7 @@ async function kayitIptal(){const k=kayit.find(x=>x.kimlik===dzId);if(!k)return;
 async function cihazBildir(zorla){if(!hesap||!navigator.onLine)return;if(!zorla&&Date.now()-sonBildir<120000)return;sonBildir=Date.now();
  try{const jt=await belirtec();const ad=(temiz(LS.get('cihaz',''))||'adsiz').replace(/[^\w-]/g,'')||'adsiz',tr=cihazTur(),n=new Date();
   const c=d=>kayit.filter(k=>k.durum===d).length;
-  const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=v26','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
+  const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=v27','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
   await txtYukle(mobYol('Cihazlar/'+ad+'_'+tr.replace(/\W/g,'')+'.txt'),m,jt,'replace')}catch(e){}}
 async function listeKlasor(yol,jt){let u=gUrl(yol)+':/children?$select=name,size,lastModifiedDateTime&$top=999',o=[];while(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+jt}});if(r.status===404)return[];if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();o.push(...j.value);u=j['@odata.nextLink']||null}return o}
 const yasS=ms=>{const d=Math.max(0,Math.round(ms/60000));return d<1?'şimdi':d<60?d+' dk önce':d<1440?Math.round(d/60)+' sa önce':Math.round(d/1440)+' gün önce'};

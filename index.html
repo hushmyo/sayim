@@ -50,6 +50,7 @@ table.pn td{vertical-align:middle;font-size:13px}table.pn td:nth-child(2){width:
 .cnt{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
 .cnt div{border-radius:9px;padding:6px 0;font-size:10.5px;color:var(--mu);background:var(--bg)}.cnt b{display:block;font-size:19px;color:var(--fg)}
 .cnt .c1 b{color:var(--ac)}.cnt .c2 b{color:var(--ok)}.cnt .c3 b{color:var(--er)}.cnt .c4 b{color:var(--wr)}.cnt .c5 b{color:#d9482b}
+.tk{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 8px;border-radius:9px;background:var(--bg);margin-bottom:4px;font-size:13px}.tk b{color:var(--er)}.tk.ok b{color:var(--ok)}.tk .tb{grid-column:1/3;height:5px;background:var(--ln);border-radius:4px;overflow:hidden}.tk .tb i{display:block;height:100%;background:#2e9e57}.tk small{color:var(--mu)}
 .bar{height:10px;background:var(--ln);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e9e57,#7bd18f);transition:width .25s}
 .it{border-radius:10px;padding:8px 10px;margin:5px 0;font-size:14px;background:var(--r-ok)}
 .it.nok{background:var(--k-nok);color:var(--k-nokt)}.it.kfaz{background:var(--k-faz);color:var(--k-fazt)}.it.kmuk{background:var(--k-muk);color:var(--k-mukt)}.it.say{background:var(--k-say);color:var(--k-sayt)}.it small{opacity:.85}.it[data-cp]{cursor:pointer}
@@ -86,6 +87,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div class="row" style="margin-top:6px"><button class="b g" id="yOnce">◀ Önceki yer</button><button class="b g" id="ySonra">Sonraki yer ▶</button></div>
   <div class="row"><button class="b g" id="ySay">⏭ Sonraki sayılmamış yer</button></div><div class="msg" id="yPos"></div>
   <div class="cnt" id="oz" style="margin-top:8px"></div>
+  <div id="turK" style="margin-top:8px"></div>
   <div class="bar"><i id="cub"></i></div>
  </div>
  <div class="card">
@@ -165,7 +167,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 3</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 5</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -294,9 +296,12 @@ function yerOzet(y){const ds=hesaplaTum(),n=norm(y),tum=n===TUMN;
  const nok=kay.filter(r=>!ok.has(r[0]));
  return{kay:kay.length,okut,yerinde:ok.size,nok,fz,faz,muk,ds}}
 function cntHtml(o){return [['Kayıtlı',o.kay,'c1','kayitli'],['Okutulan',o.okut,'','okutulan'],['Yerinde',o.yerinde,'c2','yerinde'],['Noksan',o.nok.length,'c3','noksan'],['Fazla',o.faz,'c4','fazla'],['Mükerrer',o.muk,'c5','mukerrer']].map(x=>'<div class="'+x[2]+'" data-g="'+x[3]+'">'+x[0]+'<b>'+x[1]+'</b></div>').join('')}
+function turKalan(y,o){const kay=yerKume(y)||[],nk=new Set(o.nok.map(r=>r[0])),g=new Map();for(const r of kay){const a=r[3]||'(adsız)';const x=g.get(a)||g.set(a,{t:0,k:0}).get(a);x.t++;if(nk.has(r[0]))x.k++}
+ const l=[...g.entries()].sort((a,b)=>b[1].k-a[1].k||b[1].t-a[1].t);if(!l.length)return'';
+ return '<div class="msg" style="margin-bottom:4px">Türe göre durum (sayılan / kayıtlı · kalan)</div>'+l.map(([a,x])=>{const sy=x.t-x.k;return '<div class="tk'+(x.k?'':' ok')+'"><span>'+esc(a)+' <small>'+sy+' / '+x.t+'</small></span><b>'+(x.k?'kalan '+x.k:'✓ tamam')+'</b><div class="tb"><i style="width:'+Math.round(100*sy/x.t)+'%"></i></div></div>'}).join('')}
 function ozetCiz(){const y=yerAdi();
- if(!y){$('oz').innerHTML='';$('cub').style.width='0';return}
- const o=yerOzet(y);$('oz').innerHTML=cntHtml(o);$('cub').style.width=(o.kay?Math.round(100*o.yerinde/o.kay):0)+'%';return o}
+ if(!y){$('oz').innerHTML='';$('turK').innerHTML='';$('cub').style.width='0';return}
+ const o=yerOzet(y);$('oz').innerHTML=cntHtml(o);$('turK').innerHTML=norm(y)===TUMN?'':turKalan(y,o);$('cub').style.width=(o.kay?Math.round(100*o.yerinde/o.kay):0)+'%';return o}
 function ozetSayfa(){const y=yerAdi();$('ozYer').textContent=y?('Yer / kişi: '+y):'Önce Sayım sekmesinden yer / kişi seçin (veya TÜM YERLER yazın).';
  if(!y){for(const i of['oz2','noksan','fazla','mukl','sayl'])$(i).innerHTML='';return}
  const o=yerOzet(y);const tum=norm(y)===TUMN,n=norm(y);$('oz2').innerHTML=cntHtml(o);$('cub2').style.width=(o.kay?Math.round(100*o.yerinde/o.kay):0)+'%';
@@ -882,7 +887,7 @@ async function kayitIptal(){const k=kayit.find(x=>x.kimlik===dzId);if(!k)return;
 async function cihazBildir(zorla){if(!hesap||!navigator.onLine)return;if(!zorla&&Date.now()-sonBildir<120000)return;sonBildir=Date.now();
  try{const jt=await belirtec();const ad=(temiz(LS.get('cihaz',''))||'adsiz').replace(/[^\w-]/g,'')||'adsiz',tr=cihazTur(),n=new Date();
   const c=d=>kayit.filter(k=>k.durum===d).length;
-  const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=3','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
+  const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=4','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
   await txtYukle(mobYol('Cihazlar/'+ad+'_'+tr.replace(/\W/g,'')+'.txt'),m,jt,'replace')}catch(e){}}
 async function listeKlasor(yol,jt){let u=gUrl(yol)+':/children?$select=name,size,lastModifiedDateTime&$top=999',o=[];while(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+jt}});if(r.status===404)return[];if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();o.push(...j.value);u=j['@odata.nextLink']||null}return o}
 const yasS=ms=>{const d=Math.max(0,Math.round(ms/60000));return d<1?'şimdi':d<60?d+' dk önce':d<1440?Math.round(d/60)+' sa önce':Math.round(d/1440)+' gün önce'};

@@ -152,7 +152,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <button class="b" id="gonder">OneDrive'a şimdi gönder</button>
   <button class="b g" id="paylas">Dosya olarak paylaş / indir (girişsiz yol)</button>
   <button class="b g" id="tekrar">Hatalıları yeniden dene</button>
-  <div class="msg" id="gm"></div></div>
+  <div class="msg" id="gm"></div><div class="msg er hide" id="dnU" style="font-weight:700"></div></div>
  <div class="card"><h3>Tüm kayıtlar <span id="kn" class="msg"></span></h3><div class="msg" id="kf"></div><input id="ara" placeholder="Ara: sicil, isim, cins, marka, malzeme, not, yer…"><div id="tum"></div></div>
 </section>
 <!-- ============ ASİSTAN + PANO ============ -->
@@ -162,12 +162,13 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
  <div class="card"><h3>Yer / kişi bazında</h3><div class="msg">Çubuk: yerinde okutulan / sistemde kayıtlı. Bir satıra dokunun, o yere geçin.</div><div id="pnY" style="overflow-x:auto"></div></div>
  <div class="card"><h3>Bu cihaz</h3><div id="pnC"></div></div>
  <div class="card"><h3>Gönderim raporu</h3><div id="rpOz"></div><button class="b" id="rpSor">Excel'de durumu sorgula</button><button class="b g" id="rpKop">Raporu kopyala</button><div class="msg" id="rpM"></div><div id="rpL"></div></div>
+ <div class="card"><h3>Aktarma denetimi</h3><div class="msg">Telefonda kayıtlı olanlarla Excel'in aldığı kayıtları karşılaştırır. Eksik varsa buradan yeniden gönderebilirsiniz.</div><button class="b g" id="dnB">Şimdi denetle</button><div class="msg" id="dnS"></div><button class="b y hide" id="dnR">Eksikleri yeniden gönder</button></div>
  <div class="card"><h3>Bağlı cihazlar / kullanıcılar</h3><button class="b g" id="cihSor">Cihazları getir</button><div id="cihL"></div></div>
  <div class="card"><h3>Günlük (son 100 olay)</h3><div id="glogL"></div></div>
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 7</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 8</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -307,7 +308,7 @@ function turKalan(y,o){const kay=yerKume(y)||[],nk=new Set(o.nok.map(r=>r[0])),g
  const ac=turAcikMi(),top=l.reduce((n,[a,x])=>n+x.k,0);
  let h='<div class="tkh" onclick="turTog()">Türe göre durum <span>'+(top?'kalan '+top:'✓ hepsi tamam')+' '+(ac?'▾':'▸')+'</span></div>';
  if(!ac)return h;
- return h+l.map(([a,x])=>{const sy=x.t-x.k,fl=(turVur===a&&Date.now()-turVurTs<1800)?' fl':'';return '<div class="tk'+(x.k?'':' ok')+fl+'"><span>'+esc(a)+' <small>'+sy+' / '+x.t+'</small></span><b>'+(x.k?'kalan '+x.k:'✓ tamam')+'</b><div class="tb"><i style="width:'+Math.round(100*sy/x.t)+'%"></i></div></div>'}).join('')}
+ const gor=l.filter(([a,x])=>x.k>0||(turVur===a&&Date.now()-turVurTs<2500));if(gor.some(([a,x])=>!x.k))setTimeout(()=>{try{ozetCiz()}catch(_){}},2700);return h+gor.map(([a,x])=>{const sy=x.t-x.k,fl=(turVur===a&&Date.now()-turVurTs<1800)?' fl':'';return '<div class="tk'+(x.k?'':' ok')+fl+'"><span>'+esc(a)+' <small>'+sy+' / '+x.t+'</small></span><b>'+(x.k?'kalan '+x.k:'✓ tamam')+'</b><div class="tb"><i style="width:'+Math.round(100*sy/x.t)+'%"></i></div></div>'}).join('')}
 function ozetCiz(){const y=yerAdi();
  if(!y){$('oz').innerHTML='';$('turK').innerHTML='';$('cub').style.width='0';return}
  const o=yerOzet(y);$('oz').innerHTML=cntHtml(o);$('turK').innerHTML=norm(y)===TUMN?'':turKalan(y,o);$('cub').style.width=(o.kay?Math.round(100*o.yerinde/o.kay):0)+'%';return o}
@@ -597,6 +598,7 @@ async function gonder(elle){if(gon)return;if(!navigator.onLine){if(elle)$('gm').
  for(const k of b){try{await yukle(k,jt);k.durum='gitti';k.hata='';k.xl={yer:k.yer,sicil:k.sicil,malzeme:k.malzeme};k.gTs=Date.now();await dbYaz(k);gLog('kayıt',k.kimlik,'ok','Gelen/'+k.kimlik+'.txt');ok++}catch(e){k.deneme=(k.deneme||0)+1;k.hata=e.message;k.durum=k.deneme>=5?'hata':'bekliyor';await dbYaz(k);gLog('kayıt',k.kimlik,'hata',e.message);h++;if(/HTTP 40[13]/.test(e.message))break}}
  gon=false;liste();if(ok){LS.set('sonGon',tarihTR(new Date())+' '+saatTR(new Date()));cihazBildir(true)}dzGonder(false);if(elle||h)$('gm').textContent=ok+' kayıt gönderildi'+(h?', '+h+' gönderilemedi (kuyrukta).':'. Excel açıkken 2 dk içinde alır.')}
 $('gonder').onclick=()=>gonder(true);
+$('dnB').onclick=async()=>{$('dnS').textContent='Denetleniyor…';await denetimYaz(true);await denetimOku()};$('dnR').onclick=denetimYeniden;setInterval(()=>{if(!document.hidden)denetimOku()},5*60*1000);setTimeout(denetimOku,20000);
 $('tekrar').onclick=async()=>{for(const k of kayit)if(k.durum==='hata'){k.durum='bekliyor';k.deneme=0;await dbYaz(k)}gonder(true)};
 function tsv(b){return '#SAYIM1\n'+b.map(k=>[k.yer,k.sicil,k.malzeme,k.not,isoTar(k),k.saat].map(temiz).join('\t')).join('\n')+'\n'}
 $('paylas').onclick=async()=>{const b=kayit.filter(k=>k.durum!=='gitti');if(!b.length){$('gm').textContent='Gönderilecek kayıt yok.';return}
@@ -904,7 +906,36 @@ async function cihazBildir(zorla){if(!hesap||!navigator.onLine)return;if(!zorla&
  try{const jt=await belirtec();const ad=(temiz(LS.get('cihaz',''))||'adsiz').replace(/[^\w-]/g,'')||'adsiz',tr=cihazTur(),n=new Date();
   const c=d=>kayit.filter(k=>k.durum===d).length;
   const m=['cihaz='+temiz(LS.get('cihaz','')||'(adsız)'),'tur='+tr,'surum=4','zaman='+tarihTR(n)+' '+saatTR(n),'hesap='+temiz(hesap.username||''),'yer='+temiz(yerAdi()),'toplam='+kayit.length,'gitti='+c('gitti'),'bekleyen='+c('bekliyor'),'hata='+c('hata'),'medya='+medKy.length,'duzeltme='+dzK.length,'son_gonderim='+temiz(LS.get('sonGon',''))].join('\n')+'\n';
-  await txtYukle(mobYol('Cihazlar/'+ad+'_'+tr.replace(/\W/g,'')+'.txt'),m,jt,'replace')}catch(e){}}
+  await txtYukle(mobYol('Cihazlar/'+ad+'_'+tr.replace(/\W/g,'')+'.txt'),m,jt,'replace');denetimYaz(zorla)}catch(e){}}
+const dnAd=()=>(temiz(LS.get('cihaz',''))||'adsiz').replace(/[^\w-]/g,'')||'adsiz';
+const dnZ=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
+let dnImza='',dnSon=null,dnBusy=false;
+// telefonun elindeki her kaydin kimligi: Excel bununla "aldim mi" karsilastirir (Mobil/Denetim/gonderilen_<cihaz>.txt)
+async function denetimYaz(zorla){if(!hesap||!navigator.onLine||!kayit.length)return;
+ const im=kayit.length+'|'+kayit.filter(k=>k.durum==='gitti').length+'|'+(kayit[kayit.length-1]||{}).kimlik;if(!zorla&&im===dnImza)return;
+ try{const jt=await belirtec();const ad=dnAd();
+  const L=['cihaz='+temiz(LS.get('cihaz','')||ad),'zaman='+dnZ(Date.now()),'adet='+kayit.length,'---'];
+  for(const k of kayit)L.push([k.kimlik,k.durum==='gitti'?'gitti':'bekliyor',k.gTs?dnZ(k.gTs):'',temiz(k.yer),temiz(k.sicil),temiz(k.malzeme)].join('\t'));
+  await txtYukle(mobYol('Denetim/gonderilen_'+ad+'.txt'),L.join('\n')+'\n',jt,'replace');dnImza=im}catch(e){}}
+// Excel'in yazdigi alindi listesiyle karsilastirir
+async function denetimOku(){if(!hesap||!navigator.onLine||dnBusy)return null;dnBusy=true;
+ try{const jt=await belirtec();const r=await fetch(gUrl(mobYol('Denetim/alindi_'+dnAd()+'.txt'))+':/content',{headers:{Authorization:'Bearer '+jt}});
+  const gitti=kayit.filter(k=>k.durum==='gitti'),bek=kayit.length-gitti.length;
+  if(r.status===404){dnSon={yok:true,toplam:kayit.length,gitti:gitti.length,bek,eksik:[]};dnCiz();dnBusy=false;return dnSon}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const set=new Set();let zaman=0;for(const ln of(await r.text()).split(/\r?\n/)){if(ln.startsWith('zaman='))zaman=new Date(ln.slice(6).replace(' ','T')).getTime();else if(/^\d{8}-\d{6}-/.test(ln))set.add(ln.trim())}
+  const eksik=[];let al=0,yolda=0;
+  for(const k of gitti){if(set.has(k.kimlik))al++;else if(!zaman||!k.gTs||k.gTs>zaman-600000)yolda++;else eksik.push(k)}
+  dnSon={zaman,toplam:kayit.length,gitti:gitti.length,al,yolda,eksik,bek};dnCiz();dnBusy=false;return dnSon}
+ catch(e){dnBusy=false;dnSon={hata:e.message,eksik:[]};dnCiz();return null}}
+function dnCiz(){const d=dnSon,S=$('dnS'),U=$('dnU'),R=$('dnR');if(!d||!S)return;
+ if(d.hata){S.textContent='Denetlenemedi: '+d.hata;return}
+ if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 8) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
+ S.innerHTML='Telefonda <b>'+d.toplam+'</b> kayıt · gönderilen <b>'+d.gitti+'</b> · Excel\'in aldığı <b>'+d.al+'</b> · yolda <b>'+d.yolda+'</b> · telefonda bekleyen <b>'+d.bek+'</b> · <b style="color:'+(d.eksik.length?'#b3261e':'#1b7a3d')+'">EKSİK '+d.eksik.length+'</b><br><small>Excel listesi: '+(d.zaman?dnZ(d.zaman):'-')+'</small>'+(d.eksik.length?'<br><small>'+d.eksik.slice(0,8).map(k=>esc((k.sicil||k.malzeme||'?')+' ('+k.yer+')')).join(', ')+(d.eksik.length>8?' …':'')+'</small>':'');
+ R.classList.toggle('hide',!d.eksik.length);U.classList.toggle('hide',!d.eksik.length);U.textContent=d.eksik.length?'⚠ '+d.eksik.length+' kayıt Excel\'e ulaşmamış görünüyor: Ayarlar > Aktarma denetimi':''}
+async function denetimYeniden(){const d=dnSon;if(!d||!d.eksik||!d.eksik.length)return;if(!confirm(d.eksik.length+' eksik kayıt yeniden gönderilsin mi? (Excel aynı kayıt iki kez alınırsa ikincisini atlar.)'))return;
+ for(const k of d.eksik){k.durum='bekliyor';k.deneme=0;k.hata='';k.ts=0;await dbYaz(k);gLog('denetim',k.kimlik,'eksik: yeniden gönderilecek',k.sicil||k.malzeme)}
+ liste();await gonder(true);setTimeout(denetimOku,5000)}
 async function listeKlasor(yol,jt){let u=gUrl(yol)+':/children?$select=name,size,lastModifiedDateTime&$top=999',o=[];while(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+jt}});if(r.status===404)return[];if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();o.push(...j.value);u=j['@odata.nextLink']||null}return o}
 const yasS=ms=>{const d=Math.max(0,Math.round(ms/60000));return d<1?'şimdi':d<60?d+' dk önce':d<1440?Math.round(d/60)+' sa önce':Math.round(d/1440)+' gün önce'};
 const zS=t=>{const n=new Date(t);return tarihTR(n)+' '+saatTR(n)};

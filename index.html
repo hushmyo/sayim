@@ -66,7 +66,7 @@ table.t tr.tp td{font-weight:700;background:var(--r-ac)}
 .cnt div[data-g]{cursor:pointer}.cnt div[data-g]:active{filter:brightness(.9)}
 .st{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;font-weight:700}
 table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
-.cam{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}.cam video{flex:1;width:100%;object-fit:cover;min-height:0}.cam .cb{padding:12px;display:flex;gap:8px;background:#000}.cam .cb button{flex:1}.cam .hd{color:#fff;text-align:center;padding:8px;font-size:14px}
+.cam{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}.cam video{flex:1;width:100%;object-fit:cover;min-height:0}.cam .cb{padding:12px;display:flex;gap:8px;background:#000}.cam .cb button{flex:1}.cam .hd{color:#fff;text-align:center;padding:8px;font-size:14px}.cam .bn{padding:12px 10px;text-align:center;font-size:17px;font-weight:700;color:#fff}.cam .bn.ok{background:#1b7a3d}.cam .bn.muk{background:#b9650a}.cam .bn.er{background:#b3261e}.cam .bn.hide{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid var(--ln);background:var(--bg);color:var(--fg);border-radius:16px;padding:5px 11px;font-size:13px}
 .chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 
@@ -167,7 +167,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 6</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 7</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -187,7 +187,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 </main>
 <div id="toast" class="hide" style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:30;max-width:90%"></div>
-<div class="cam hide" id="camK"><div class="hd" id="camH">Barkodu çerçeveye getirin</div><video id="camV" playsinline muted></video><div class="cb"><button class="b g" id="camS">Sürekli: AÇIK</button><button class="b g" id="camT">🔦 Fener</button><button class="b g" id="camZ">🔍 Yakın: 1x</button><button class="b g" id="camF">📸 Fotoğraf çek ve oku</button><input type="file" id="camI" accept="image/*" capture="environment" style="display:none"><button class="b r" id="camX">Kapat</button></div></div>
+<div class="cam hide" id="camK"><div class="hd" id="camH">Barkodu çerçeveye getirin</div><div class="bn hide" id="camB"></div><video id="camV" playsinline muted></video><div class="cb"><button class="b g" id="camS">Sürekli: AÇIK</button><button class="b g" id="camT">🔦 Fener</button><button class="b g" id="camZ">🔍 Yakın: 1x</button><button class="b g" id="camF">📸 Fotoğraf çek ve oku</button><input type="file" id="camI" accept="image/*" capture="environment" style="display:none"><button class="b r" id="camX">Kapat</button></div></div>
 <nav>
  <button data-s="s-say" class="on"><b>▦</b>Sayım</button><button data-s="s-oz"><b>◔</b>Özet</button><button data-s="s-yer"><b>⌂</b>Yerler</button>
  <button data-s="s-ur"><b>☰</b>Ürün/Sorgu</button><button data-s="s-kay"><b>⇅</b>Kayıt</button><button data-s="s-pano"><b>▤</b>Pano</button><button data-s="s-ay"><b>⚙</b>Ayar</button>
@@ -682,7 +682,13 @@ function camBulundu(v){if(yerEtiketMi(v))return;
   $('camH').textContent=w;$('mesaj').className='msg er';$('mesaj').textContent=w;try{ses('er')}catch(_){}return}
  const s=duzelt(v);if(!s)return;let dd=null;try{dd=durum(s,'',yerAdi(),new Set())}catch(_){dd={r:1}}
  if(!(dd&&dd.r)){const t1=Date.now();if(!(cam.cf===s&&t1-cam.cfT<2500)){cam.cf=s;cam.cfT=t1;$('camH').textContent='Okundu: '+s+' – sistemde bulunamadı; yarım okunmuş olabilir, barkodu tekrar tutun (doğrulanıyor)';return}cam.cf=null}
- const t=Date.now();if(s===cam.son&&t-cam.sonT<1800)return;cam.son=s;cam.sonT=t;$('sicil').value=s;if(!yerAdi()){camKapat();$('mesaj').className='msg er';$('mesaj').textContent='Okundu: '+s+' – önce sayım yerini / kişiyi seçin, sonra Kaydet\'e basın.';try{$('yer').focus()}catch(_){}return}$('camH').textContent=camBilgi(s,dd);ekle(true).then(()=>{if(!cam.sur)camKapat()})}
+ const t=Date.now();if(s===cam.son&&t-cam.sonT<1800)return;cam.son=s;cam.sonT=t;$('sicil').value=s;if(!yerAdi()){camKapat();$('mesaj').className='msg er';$('mesaj').textContent='Okundu: '+s+' – önce sayım yerini / kişiyi seçin, sonra Kaydet\'e basın.';try{$('yer').focus()}catch(_){}return}$('camH').textContent=camBilgi(s,dd);
+ if(cam.sur){const n0=kayit.length,m0=$('mesaj').textContent;ekle(true).then(()=>camBanner(kayit.length>n0||$('mesaj').textContent!==m0))}
+ else{camKapat();$('sicil').value=s;try{onizle()}catch(_){}otoIptal();const mm=$('mesaj');
+  if(LS.get('oto2',true)){mm.className='msg ok';mm.textContent='Okundu: '+s+' – '+(otoSn()>0?otoSn()+' sn sonra otomatik kaydedilecek (dokunursanız iptal olur)':'kaydediliyor')+'; hemen kaydetmek için Kaydet\'e basın.';const v0=s;ot=setTimeout(()=>{ot=null;if($('sicil').value===v0&&!dzId&&!document.querySelector('#mukD'))ekle()},Math.max(400,otoSn()*1000))}
+  else{mm.className='msg ok';mm.textContent='Okundu: '+s+' – Kaydet\'e basın (Oto kapalı).'}}}
+let camBT=null;
+function camBanner(goster){const b=$('camB');if(!goster){return}const bc=$('ban').className;b.className='bn '+(/\bok\b/.test(bc)?'ok':/\b(muk|faz|yer)\b/.test(bc)?'muk':'er');b.textContent=$('mesaj').textContent;clearTimeout(camBT);camBT=setTimeout(()=>b.classList.add('hide'),5000)}
 $('etYb').onclick=()=>{const q=duzelt($('sicil').value)||window.sayKartSicil||'';if(!q){Application_toast('Önce bir sicil okutun');return}etIstek(q);Application_toast('Etiket isteği verildi: '+q)};
 function camBilgi(q,dd){const r=dd&&dd.r;if(!r)return 'Okundu: '+q+' (sistemde yok)';const a=[r[3],r[4],r[6],r[7]].filter(x=>x&&String(x).trim());return 'Okundu: '+q+' — '+a.join(' · ')+(r[9]?' · '+r[9]:'')}
 let camIdle=null;
@@ -816,7 +822,7 @@ function zxHazir(){if(zxOk)return zxOk;zxOk=new Promise(res=>{try{const s=docume
 function zxOku(lum,w,h){if(!zxRd)return null;try{const Z=window.ZXing,src=new Z.RGBLuminanceSource(lum,w,h);for(const bin of [Z.HybridBinarizer,Z.GlobalHistogramBinarizer]){try{const r=zxRd.decode(new Z.BinaryBitmap(new bin(src)));if(r&&r.getText())return r.getText()}catch(e){}}}catch(e){}return null}
 function kamHazirla(){$('kam').classList.remove('hide')}
 function cvDene(cx,w,h){const id=cx.getImageData(0,0,w,h).data,lum=new Uint8ClampedArray(w*h);for(let i=0,j=0;j<w*h;i+=4,j++)lum[j]=(id[i]*77+id[i+1]*150+id[i+2]*29)>>8;let k=null;try{k=kodOku(lum,w,h)}catch(e){}return k||zxOku(lum,w,h)}
-async function camAc(){$('camK').classList.remove('hide');cam.akt=true;clearTimeout(camIdle);$('camH').textContent=cam.stream?'Kamera hazırlanıyor…':'Kamera açılıyor… (ilk seferde birkaç saniye sürebilir)';
+async function camAc(){$('camK').classList.remove('hide');$('camB').classList.add('hide');cam.akt=true;clearTimeout(camIdle);$('camH').textContent=cam.stream?'Kamera hazırlanıyor…':'Kamera açılıyor… (ilk seferde birkaç saniye sürebilir)';
  try{
   const bd='BarcodeDetector'in window;
   if(!bd)zxHazir();

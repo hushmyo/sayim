@@ -168,7 +168,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 13</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 14</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -930,7 +930,7 @@ async function denetimOku(){if(!hesap||!navigator.onLine||dnBusy)return null;dnB
  catch(e){dnBusy=false;dnSon={hata:e.message,eksik:[]};dnCiz();return null}}
 function dnCiz(){const d=dnSon,S=$('dnS'),U=$('dnU'),R=$('dnR');if(!d||!S)return;
  if(d.hata){S.textContent='Denetlenemedi: '+d.hata;return}
- if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 13) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
+ if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 14) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
  S.innerHTML='Telefonda <b>'+d.toplam+'</b> kayıt · gönderilen <b>'+d.gitti+'</b> · Excel\'in aldığı <b>'+d.al+'</b> · yolda <b>'+d.yolda+'</b> · telefonda bekleyen <b>'+d.bek+'</b> · <b style="color:'+(d.eksik.length?'#b3261e':'#1b7a3d')+'">EKSİK '+d.eksik.length+'</b><br><small>Excel listesi: '+(d.zaman?dnZ(d.zaman):'-')+'</small>'+(d.eksik.length?'<br><small>'+d.eksik.slice(0,8).map(k=>esc((k.sicil||k.malzeme||'?')+' ('+k.yer+')')).join(', ')+(d.eksik.length>8?' …':'')+'</small>':'');
  R.classList.toggle('hide',!d.eksik.length);U.classList.toggle('hide',!d.eksik.length);U.textContent=d.eksik.length?'⚠ '+d.eksik.length+' kayıt Excel\'e ulaşmamış görünüyor: Ayarlar > Aktarma denetimi':''}
 async function denetimYeniden(){const d=dnSon;if(!d||!d.eksik||!d.eksik.length)return;if(!confirm(d.eksik.length+' eksik kayıt yeniden gönderilsin mi? (Excel aynı kayıt iki kez alınırsa ikincisini atlar.)'))return;

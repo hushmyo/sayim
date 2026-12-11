@@ -75,7 +75,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 .card.kp>*:not(h3){display:none!important}.kph{cursor:pointer;user-select:none}.kph::after{content:'▾';float:right;opacity:.55}.card.kp>.kph::after{content:'▸'}
 @media print{body.etPr *{visibility:hidden}body.etPr #etik,body.etPr #etik *{visibility:visible}body.etPr #etik{position:absolute;left:0;top:0;width:100%}.etk{border:1px solid #000}}
 </style></head><body>
-<header><h1>Sayım<small id="altbas">Fiziki Saha Sayım</small></h1><span class="pill" id="bag">girişsiz</span><span class="pill" id="bek">0 bekliyor</span></header>
+<header><h1>Sayım<small id="altbas">Fiziki Saha Sayım</small></h1><button class="pill" id="geriB" style="display:none;border:0;color:#fff;font:inherit;font-size:12px;font-weight:700">◀ Geri</button><span class="pill" id="bag">girişsiz</span><span class="pill" id="bek">0 bekliyor</span></header>
 <main>
 <!-- ============ FİZİKİ SAHA SAYIM ============ -->
 <section id="s-say" class="on">
@@ -167,7 +167,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 21</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 22</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -376,7 +376,9 @@ $('yT').addEventListener('click',e=>{const r=e.target.closest('tr[data-yy]');if(
 
 // ---- Sayaç linkleri
 let kfil={yer:'',durum:''};
-function git(g){const y=yerAdi();if(!y)return;const sek=s=>document.querySelector('nav button[data-s='+s+']').click();
+let geriS='';function geriGizle(){geriS='';const b=document.getElementById('geriB');if(b)b.style.display='none'}
+function geriGoster(s){geriS=s;const b=document.getElementById('geriB');if(b)b.style.display=''}
+function git(g){const y=yerAdi();if(!y)return;const nerden=(document.querySelector('main>section.on')||{}).id||'s-say';const sek=s=>document.querySelector('nav button[data-s='+s+']').click();setTimeout(()=>geriGoster(nerden),0);
  if(g==='noksan'||g==='fazla'){sek('s-oz');setTimeout(()=>$(g==='noksan'?'cNok':'cFaz').scrollIntoView({behavior:'smooth'}),50)}
  else if(g==='kayitli'){sek('s-yer');yerDetay(y)}
  else{kfil={yer:y,durum:g==='yerinde'?'YERİNDE':g==='mukerrer'?'MÜKERRER':''};sek('s-kay')}}
@@ -627,7 +629,7 @@ $('silEt').onclick=async()=>{const b=etK.filter(x=>x.durum!=='gitti').length;if(
 $('sifir').onclick=async()=>{const y=yerAdi();if(!y)return;if(!confirm(y+' için telefondaki TÜM kayıtlar silinsin mi? (OneDrive\'a gönderilmiş olanlar Excel\'de kalır)'))return;const n=norm(y);for(const k of kayit.filter(k=>norm(k.yer)===n))await dbSil(k.kimlik);kayit=kayit.filter(k=>norm(k.yer)!==n);hepsi()};
 document.addEventListener('click',async e=>{const s=e.target.dataset&&e.target.dataset.sil;if(s&&confirm('Bu kayıt silinsin mi?')){await dbSil(s);kayit=kayit.filter(k=>k.kimlik!==s);hepsi()}});
 // ---------- genel ----------
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,main>section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{geriGizle();document.querySelectorAll('nav button,main>section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');
  $('altbas').textContent={'s-say':'Fiziki Saha Sayım','s-oz':'Sayım Özeti / Kalan Ürün','s-yer':'Yerler / Kişiler · Kişi/Yer Listesi','s-ur':'Ürün Özeti · Malzeme Sorgu','s-kay':'Kayıtlar','s-pano':'Asistan · Pano','s-ay':'Ayarlar'}[b.dataset.s];
  if(b.dataset.s==='s-pano')panoCiz();if(b.dataset.s==='s-oz')ozetSayfa();if(b.dataset.s==='s-ur')urunSayfa();if(b.dataset.s==='s-yer'){yerlerSayfa();kyListe()}if(b.dataset.s==='s-say')$('sicil').focus();liste();window.scrollTo(0,0)});
 $('ekle').onclick=ekle;$('temizle').onclick=()=>{for(const i of['sicil','ad','not'])$(i).value='';onizle();$('sicil').focus()};$('gd').onclick=()=>{$('sicil').value='';onizle();$('sicil').focus()};
@@ -931,7 +933,7 @@ async function denetimOku(){if(!hesap||!navigator.onLine||dnBusy)return null;dnB
  catch(e){dnBusy=false;dnSon={hata:e.message,eksik:[]};dnCiz();return null}}
 function dnCiz(){const d=dnSon,S=$('dnS'),U=$('dnU'),R=$('dnR');if(!d||!S)return;
  if(d.hata){S.textContent='Denetlenemedi: '+d.hata;return}
- if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 21) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
+ if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 22) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
  S.innerHTML='Telefonda <b>'+d.toplam+'</b> kayıt · gönderilen <b>'+d.gitti+'</b> · Excel\'in aldığı <b>'+d.al+'</b> · yolda <b>'+d.yolda+'</b> · telefonda bekleyen <b>'+d.bek+'</b> · <b style="color:'+(d.eksik.length?'#b3261e':'#1b7a3d')+'">EKSİK '+d.eksik.length+'</b><br><small>Excel listesi: '+(d.zaman?dnZ(d.zaman):'-')+'</small>'+(d.eksik.length?'<br><small>'+d.eksik.slice(0,8).map(k=>esc((k.sicil||k.malzeme||'?')+' ('+k.yer+')')).join(', ')+(d.eksik.length>8?' …':'')+'</small>':'');
  R.classList.toggle('hide',!d.eksik.length);U.classList.toggle('hide',!d.eksik.length);U.textContent=d.eksik.length?'⚠ '+d.eksik.length+' kayıt Excel\'e ulaşmamış görünüyor: Ayarlar > Aktarma denetimi':''}
 async function denetimYeniden(){const d=dnSon;if(!d||!d.eksik||!d.eksik.length)return;if(!confirm(d.eksik.length+' eksik kayıt yeniden gönderilsin mi? (Excel aynı kayıt iki kez alınırsa ikincisini atlar.)'))return;
@@ -1068,4 +1070,11 @@ $('etcHep').onclick=()=>{document.querySelectorAll('[data-etc]').forEach(c=>{c.c
 $('etcTem').onclick=()=>{etSec.clear();document.querySelectorAll('[data-etc]').forEach(c=>c.checked=false);etcSay()};
 $('etcGon').onclick=()=>{if(!etSec.size){Application_toast('Önce malzeme seçin');return}const n=etSec.size;for(const sc of [...etSec])etIstek(sc);etSec.clear();etcCiz();Application_toast(n+' etiket isteği verildi')};
 setInterval(()=>{const s=$('s-say');if(s&&s.classList.contains('on')){const y=yerAdi()+'|'+kayit.length;if(etcCiz.son!==y){etcCiz.son=y;etcCiz()}}},1500);
+
+document.getElementById('geriB').onclick=()=>{const s=geriS||'s-say';geriGizle();document.querySelector('nav button[data-s='+s+']').click();window.scrollTo(0,0)};
+// klavye kisayollari (harici klavye / el okuyucu): Alt+1..7 sekmeler, Esc = geri
+document.addEventListener('keydown',e=>{
+ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-7]$/.test(e.key)){const b=document.querySelectorAll('nav button')[+e.key-1];if(b){e.preventDefault();b.click();window.scrollTo(0,0)}return}
+ if(e.key==='Escape'&&geriS){e.preventDefault();document.getElementById('geriB').click()}
+});
 </script></body></html>

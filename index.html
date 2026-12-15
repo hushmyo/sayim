@@ -122,7 +122,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 <!-- ============ ÖZET / KALAN ÜRÜN ============ -->
 <section id="s-oz">
  <div class="card"><h3>Sayım özeti · Kalan ürün</h3><div class="msg" id="ozYer"></div><div class="cnt" id="oz2"></div><div class="bar"><i id="cub2"></i></div></div>
- <div class="card" id="cNok"><h3>Noksan (kayıtlı, okutulmadı) <span class="msg" id="nokN"></span> <a class="lnk" id="nokOkut">▶ Yeni barkod okut</a></h3><div class="msg">Bir satıra dokunursanız yalnız o sicil kopyalanır.</div><div id="noksan"></div><button class="b g" id="nokKop" style="margin-top:8px">Noksan sicilleri kopyala</button></div>
+ <div class="card" id="cNok"><h3>Noksan (kayıtlı, okutulmadı) <span class="msg" id="nokN"></span> <a class="lnk" id="nokOkut">▶ Yeni barkod okut</a></h3><div class="msg">Bir satıra dokunursanız yalnız o sicil kopyalanır.</div><div class="msg hide" id="nokF" style="font-weight:600"></div><div id="noksan"></div><button class="b g" id="nokKop" style="margin-top:8px">Noksan sicilleri kopyala</button></div>
  <div class="card" id="cFaz"><h3>Fazla (okutuldu, burada kayıtlı değil) <span class="msg" id="fazN"></span></h3><div id="fazla"></div></div>
  <div class="card" id="cMuk"><h3>Mükerrer <span class="msg" id="mukN"></span></h3><div id="mukl"></div></div>
  <div class="card" id="cKap"><h3>Kapanış raporu</h3><div class="msg">Seçili yer / kişi için noksan, fazla ve mükerrer listesini tek metin olarak hazırlar.</div><button class="b" id="kapRap" style="margin-top:8px">Raporu hazırla ve kopyala</button><button class="b g hide" id="kapPay" style="margin-top:6px">Paylaş</button><button class="b g hide" id="kapDos" style="margin-top:6px">💾 Excel (.xlsx) olarak kaydet</button><button class="b g hide" id="kapOd" style="margin-top:6px">☁ OneDrive'a Excel yükle</button><textarea id="kapT" class="giris hide" rows="10" readonly style="margin-top:8px;font-size:12px"></textarea></div>
@@ -169,7 +169,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 25</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 26</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -298,7 +298,7 @@ function yerOzet(y){const ds=hesaplaTum(),n=norm(y),tum=n===TUMN;
  const nok=kay.filter(r=>!ok.has(r[0]));
  return{kay:kay.length,okut,yerinde:ok.size,nok,fz,faz,muk,ds}}
 function cntHtml(o){return [['Kayıtlı',o.kay,'c1','kayitli'],['Okutulan',o.okut,'','okutulan'],['Yerinde',o.yerinde,'c2','yerinde'],['Noksan',o.nok.length,'c3','noksan'],['Fazla',o.faz,'c4','fazla'],['Mükerrer',o.muk,'c5','mukerrer']].map(x=>'<div class="'+x[2]+'" data-g="'+x[3]+'">'+x[0]+'<b>'+x[1]+'</b></div>').join('')}
-let turVur='',turVurTs=0;const turPrev=new Map();
+let turVur='',turVurTs=0,turFiltre='';const turPrev=new Map();
 function turAcikMi(){return LS.get('turAcik',true)!==false}
 function turTog(){LS.set('turAcik',!turAcikMi());ozetCiz()}
 function turKalan(y,o){const kay=yerKume(y)||[],nk=new Set(o.nok.map(r=>r[0])),g=new Map();for(const r of kay){const a=r[3]||'(adsız)';const x=g.get(a)||g.set(a,{t:0,k:0}).get(a);x.t++;if(nk.has(r[0]))x.k++}
@@ -309,15 +309,15 @@ function turKalan(y,o){const kay=yerKume(y)||[],nk=new Set(o.nok.map(r=>r[0])),g
  const ac=turAcikMi(),top=l.reduce((n,[a,x])=>n+x.k,0);
  let h='<div class="tkh" onclick="turTog()">Türe göre durum <span>'+(top?'kalan '+top:'✓ hepsi tamam')+' '+(ac?'▾':'▸')+'</span></div>';
  if(!ac)return h;
- const gor=l.filter(([a,x])=>x.k>0||(turVur===a&&Date.now()-turVurTs<2500));if(gor.some(([a,x])=>!x.k))setTimeout(()=>{try{ozetCiz()}catch(_){}},2700);return h+gor.map(([a,x])=>{const sy=x.t-x.k,fl=(turVur===a&&Date.now()-turVurTs<1800)?' fl':'';return '<div class="tk'+(x.k?'':' ok')+fl+'"><span>'+esc(a)+' <small>'+sy+' / '+x.t+'</small></span><b>'+(x.k?'kalan '+x.k:'✓ tamam')+'</b><div class="tb"><i style="width:'+Math.round(100*sy/x.t)+'%"></i></div></div>'}).join('')}
+ const gor=l.filter(([a,x])=>x.k>0||(turVur===a&&Date.now()-turVurTs<2500));if(gor.some(([a,x])=>!x.k))setTimeout(()=>{try{ozetCiz()}catch(_){}},2700);return h+gor.map(([a,x])=>{const sy=x.t-x.k,fl=(turVur===a&&Date.now()-turVurTs<1800)?' fl':'';return '<div class="tk'+(x.k?'':' ok')+fl+'"'+(x.k?' data-tur="'+esc(a)+'" style="cursor:pointer"':'')+'><span>'+esc(a)+' <small>'+sy+' / '+x.t+'</small></span><b>'+(x.k?'kalan '+x.k:'✓ tamam')+'</b><div class="tb"><i style="width:'+Math.round(100*sy/x.t)+'%"></i></div></div>'}).join('')}
 function ozetCiz(){const y=yerAdi();
  if(!y){$('oz').innerHTML='';$('turK').innerHTML='';$('cub').style.width='0';return}
  const o=yerOzet(y);$('oz').innerHTML=cntHtml(o);$('turK').innerHTML=norm(y)===TUMN?'':turKalan(y,o);$('cub').style.width=(o.kay?Math.round(100*o.yerinde/o.kay):0)+'%';return o}
 function ozetSayfa(){const y=yerAdi();$('ozYer').textContent=y?('Yer / kişi: '+y):'Önce Sayım sekmesinden yer / kişi seçin (veya TÜM YERLER yazın).';
  if(!y){for(const i of['oz2','noksan','fazla','mukl','sayl'])$(i).innerHTML='';return}
  const o=yerOzet(y);const tum=norm(y)===TUMN,n=norm(y);$('oz2').innerHTML=cntHtml(o);$('cub2').style.width=(o.kay?Math.round(100*o.yerinde/o.kay):0)+'%';
- $('nokN').textContent='('+o.nok.length+')';$('fazN').textContent='('+o.faz+')';
- $('noksan').innerHTML=o.nok.slice(0,500).map(r=>'<div class="it nok" data-cp="'+esc(r[1])+'"><b>'+esc(r[1])+'</b> '+esc(r[4])+'<small>'+esc((r[6]||'')+' '+(r[7]||''))+' · '+esc(r[9])+(r[11]?' · '+esc(r[11]):'')+'</small></div>').join('')||'<div class="msg">Noksan yok.</div>';
+ const nokL=turFiltre?o.nok.filter(r=>(r[3]||'(adsız)')===turFiltre):o.nok;$('nokN').textContent='('+(turFiltre?nokL.length+' / ':'')+o.nok.length+')';$('nokF').classList.toggle('hide',!turFiltre);$('nokF').innerHTML=turFiltre?'Tür: '+esc(turFiltre)+' · <a class="lnk" id="nokFK">✕ Tümünü göster</a>':'';$('fazN').textContent='('+o.faz+')';
+ $('noksan').innerHTML=nokL.slice(0,500).map(r=>'<div class="it nok" data-cp="'+esc(r[1])+'"><b>'+esc(r[1])+'</b> '+esc(r[4])+'<small>'+esc((r[6]||'')+' '+(r[7]||''))+' · '+esc(r[9])+(r[11]?' · '+esc(r[11]):'')+'</small></div>').join('')||'<div class="msg">Noksan yok.</div>';
  $('fazla').innerHTML=o.fz.slice(0,500).map(x=>'<div class="it kfaz" data-cp="'+esc(x[0].sicil)+'"><button class="x" data-dz="'+x[0].kimlik+'" style="font-size:16px;margin-right:10px;color:var(--ac)">✎</button><b>'+esc(x[0].sicil||x[0].malzeme)+'</b> '+esc(x[1].t)+'<small>'+esc(x[1].r?(x[1].r[4]+' · kayıtlı: '+x[1].r[9]):'')+(x[0].not?' · '+esc(x[0].not):'')+'</small></div>').join('')||'<div class="msg">Fazla yok.</div>';
  const mk=[],sy=[];for(const k of kayit){if(!tum&&norm(k.yer)!==n)continue;const d=o.ds.get(k.kimlik);if(d.t==='MÜKERRER')mk.push([k,d]);else if(d.t==='YERİNDE')sy.push([k,d])}
  $('mukN').textContent='('+mk.length+')';$('sayN').textContent='('+sy.length+')';
@@ -343,7 +343,7 @@ async function onedriveYukle(m,ad,b){if(!m)return;const yz=b.textContent;try{con
 $('drRap').onclick=()=>{const m=yerDurumMetni();$('drT').value=m;['drT','drKop','drDos','drOd'].forEach(i=>$(i).classList.remove('hide'))};
 $('drKop').onclick=async e=>{await kopya($('drT').value);const b=e.currentTarget;b.textContent='Kopyalandı ✓';setTimeout(()=>b.textContent='Kopyala',2000)};
 async function kopya(s){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}}
-$('nokKop').onclick=async()=>{const y=yerAdi();if(!y)return;const o=yerOzet(y);await kopya(o.nok.map(r=>r[1]).join('\n'));$('nokKop').textContent='Kopyalandı ('+o.nok.length+' sicil)';setTimeout(()=>$('nokKop').textContent='Noksan sicilleri kopyala',2000)};
+$('nokKop').onclick=async()=>{const y=yerAdi();if(!y)return;const o=yerOzet(y);const nl=turFiltre?o.nok.filter(r=>(r[3]||'(adsız)')===turFiltre):o.nok;await kopya(nl.map(r=>r[1]).join('\n'));$('nokKop').textContent='Kopyalandı ('+nl.length+' sicil)';setTimeout(()=>$('nokKop').textContent='Noksan sicilleri kopyala',2000)};
 document.addEventListener('click',async e=>{if(e.target.closest&&e.target.closest('button'))return;const d=e.target.closest&&e.target.closest('[data-cp]');if(d){await kopya(d.dataset.cp);Application_toast('Kopyalandı: '+d.dataset.cp)}});
 let tt=null;function Application_toast(s){const m=$('toast');m.textContent=s;m.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>m.classList.add('hide'),1600)}
 function yerDurum(k,s){const nok=Math.max(0,k-s.y);if(s.o===0)return k>0?{t:'SAYILMADI',c:'faz'}:{t:'—',c:'faz'};if(nok===0&&s.f===0)return{t:'TAMAM',c:'nok'};if(nok>0)return{t:'EKSİK '+nok,c:'muk'};return{t:'FAZLA '+s.f,c:'say'}}
@@ -380,11 +380,12 @@ $('yT').addEventListener('click',e=>{const r=e.target.closest('tr[data-yy]');if(
 let kfil={yer:'',durum:''};
 let geriS='';function geriGizle(){geriS='';const b=document.getElementById('geriB');if(b)b.style.display='none'}
 function geriGoster(s){geriS=s;const b=document.getElementById('geriB');if(b)b.style.display=''}
-function git(g){const y=yerAdi();if(!y)return;const nerden=(document.querySelector('main>section.on')||{}).id||'s-say';const sek=s=>document.querySelector('nav button[data-s='+s+']').click();setTimeout(()=>geriGoster(nerden),0);
+function turGit(a){turFiltre=a;git('noksan',true)}
+function git(g,keep){if(!keep)turFiltre='';const y=yerAdi();if(!y)return;const nerden=(document.querySelector('main>section.on')||{}).id||'s-say';const sek=s=>document.querySelector('nav button[data-s='+s+']').click();setTimeout(()=>geriGoster(nerden),0);
  if(g==='noksan'||g==='fazla'){sek('s-oz');setTimeout(()=>$(g==='noksan'?'cNok':'cFaz').scrollIntoView({behavior:'smooth'}),50)}
  else if(g==='kayitli'){sek('s-yer');yerDetay(y)}
  else{kfil={yer:y,durum:g==='yerinde'?'YERİNDE':g==='mukerrer'?'MÜKERRER':''};sek('s-kay')}}
-document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.cnt div[data-g]');if(d)git(d.dataset.g)});
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.cnt div[data-g]');if(d)git(d.dataset.g);const t=e.target.closest&&e.target.closest('.tk[data-tur]');if(t)turGit(t.dataset.tur);if(e.target.closest&&e.target.closest('#nokFK')){turFiltre='';ozetSayfa()}});
 function urunSayfa(){$('uYT').classList.toggle('hide',!$('uY').value);const y=yerU(),fiz=$('uK').value==='fiz',n=norm(y),tum=!y||n===TUMN;let kay=[];
  $('urYer').textContent=y&&!tum?('Yer / kişi: '+y):'Yer seçilmedi: tümü';
  if(!fiz){const l=tum?bek:(yerKume(y)||[]);kay=l.map(r=>({b:r[2],a:r[3],c:r[4],e:r[5],m:r[6],o:r[7]}))}
@@ -417,7 +418,7 @@ function liste(){const ds=hesaplaTum();const sr=[...kayit].sort((a,b)=>a.kimlik<
  $('kn').textContent='('+kayit.length+')';$('tum').innerHTML=t.slice(0,400).map(k=>satir(k,ds.get(k.kimlik),true)).join('');
  const b=kayit.filter(k=>k.durum==='bekliyor'||k.durum==='hata').length;$('bek').textContent=b+' bekliyor';}
 let sonYerS='',sicilYersiz=false;
-function hepsi(){yPosGuncelle();if(yerAdi()!==sonYerS){const oncekiYer=sonYerS;sonYerS=yerAdi();if(oncekiYer&&!(sicilYersiz&&($('sicil').value.trim()||$('ad').value.trim()))){$('sicil').value='';$('not').value='';$('ad').value='';notZorla=false;sonMS='';sonS=''}$('uY').value=sonYerS;$('kyY').value=sonYerS;if(sonYerS){md.h='yer';medyaGoster('',sonYerS)}else $('medK').classList.add('hide')}$('yTem').classList.toggle('hide',!$('yer').value);onizle();ozetCiz();liste();if($('s-pano').classList.contains('on'))panoCiz();if($('s-oz').classList.contains('on'))ozetSayfa();if($('s-ur').classList.contains('on'))urunSayfa();if($('s-yer').classList.contains('on')){yerlerSayfa();kyListe()}}
+function hepsi(){yPosGuncelle();if(yerAdi()!==sonYerS){const oncekiYer=sonYerS;sonYerS=yerAdi();turFiltre='';if(oncekiYer&&!(sicilYersiz&&($('sicil').value.trim()||$('ad').value.trim()))){$('sicil').value='';$('not').value='';$('ad').value='';notZorla=false;sonMS='';sonS=''}$('uY').value=sonYerS;$('kyY').value=sonYerS;if(sonYerS){md.h='yer';medyaGoster('',sonYerS)}else $('medK').classList.add('hide')}$('yTem').classList.toggle('hide',!$('yer').value);onizle();ozetCiz();liste();if($('s-pano').classList.contains('on'))panoCiz();if($('s-oz').classList.contains('on'))ozetSayfa();if($('s-ur').classList.contains('on'))urunSayfa();if($('s-yer').classList.contains('on')){yerlerSayfa();kyListe()}}
 // ---------- ekleme ----------
 let sonS='',sonZ=0;
 function sicilGoster(){const v=duzelt($('sicil').value);if(v&&v!==$('sicil').value)$('sicil').value=v}
@@ -935,7 +936,7 @@ async function denetimOku(){if(!hesap||!navigator.onLine||dnBusy)return null;dnB
  catch(e){dnBusy=false;dnSon={hata:e.message,eksik:[]};dnCiz();return null}}
 function dnCiz(){const d=dnSon,S=$('dnS'),U=$('dnU'),R=$('dnR');if(!d||!S)return;
  if(d.hata){S.textContent='Denetlenemedi: '+d.hata;return}
- if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 25) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
+ if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 26) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
  S.innerHTML='Telefonda <b>'+d.toplam+'</b> kayıt · gönderilen <b>'+d.gitti+'</b> · Excel\'in aldığı <b>'+d.al+'</b> · yolda <b>'+d.yolda+'</b> · telefonda bekleyen <b>'+d.bek+'</b> · <b style="color:'+(d.eksik.length?'#b3261e':'#1b7a3d')+'">EKSİK '+d.eksik.length+'</b><br><small>Excel listesi: '+(d.zaman?dnZ(d.zaman):'-')+'</small>'+(d.eksik.length?'<br><small>'+d.eksik.slice(0,8).map(k=>esc((k.sicil||k.malzeme||'?')+' ('+k.yer+')')).join(', ')+(d.eksik.length>8?' …':'')+'</small>':'');
  R.classList.toggle('hide',!d.eksik.length);U.classList.toggle('hide',!d.eksik.length);U.textContent=d.eksik.length?'⚠ '+d.eksik.length+' kayıt Excel\'e ulaşmamış görünüyor: Ayarlar > Aktarma denetimi':''}
 async function denetimYeniden(){const d=dnSon;if(!d||!d.eksik||!d.eksik.length)return;if(!confirm(d.eksik.length+' eksik kayıt yeniden gönderilsin mi? (Excel aynı kayıt iki kez alınırsa ikincisini atlar.)'))return;

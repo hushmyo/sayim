@@ -169,7 +169,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 </section>
 <!-- ============ AYARLAR ============ -->
 <section id="s-ay">
- <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 28</div>
+ <div class="card"><h3>Ayarlar</h3><div class="msg">Sürüm 29</div>
   <label>Kullanıcı / cihaz adı (kayıtlarda Kaynak olarak görünür; her kişi kendi adını yazsın)</label><input id="cihaz" class="giris" placeholder="ör. ahmet-iphone, ayse-tablet">
   <label>Microsoft uygulama (Client) kimliği</label><input id="cid" class="giris" placeholder="Bilgi İşlem'den alınan kimlik; boşsa girişsiz mod">
   <label>OneDrive Mobil klasörü</label><input id="kok" class="giris">
@@ -364,10 +364,10 @@ const KYD={sis:['TÜMÜ','SAYILDI','SAYILMADI','BAŞKA YERDE'],fiz:['TÜMÜ','YE
 function kyDoldur(){const k=$('kyK').value,s=$('kyD').value;$('kyD').innerHTML=KYD[k].map(x=>'<option>'+x+'</option>').join('');if(KYD[k].includes(s))$('kyD').value=s}
 function kyListe(){$('kyYT').classList.toggle('hide',!$('kyY').value);const y=yerK(),n=norm(y),tum=!y||n===TUMN,fiz=$('kyK').value==='fiz',df=$('kyD').value;const ds=hesaplaTum();let h='',say=0;
  $('yDB').textContent='Kişi / Yer listesi'+(y&&!tum?': '+y:' (tüm yerler)');
- const satir=(r,d,cls,x)=>{say++;return say>500?'':'<div class="it '+cls+'" data-cp="'+esc(r?r[1]:x.sicil)+'"><b>'+say+'. '+esc(r?r[1]:(x.sicil||x.malzeme))+'</b> '+esc(r?r[4]:'')+' <span class="st">'+esc(d)+'</span><small>'+(r?esc('Bar_Kod: '+r[2]+' · '+r[3]+(r[5]?' · '+r[5]:'')+' · '+(r[6]||'')+' '+(r[7]||'')+' · Zimmet: '+(r[11]||'')+' · Yer: '+(r[9]||'')):esc(x.yer+' · '+x.tarih))+'</small></div>'};
- if(!fiz){const kay=tum?bek:(yerKume(y)||[]);const tar=new Set(),gor=new Map();for(const k of kayit){const s=duzelt(k.sicil);if(!s)continue;tar.add(norm(k.yer)+'|'+s);if(!gor.has(s))gor.set(s,k.yer)}
+ const satir=(r,d,cls,x,ek)=>{say++;return say>500?'':'<div class="it '+cls+'" data-cp="'+esc(r?r[1]:x.sicil)+'"><b>'+say+'. '+esc(r?r[1]:(x.sicil||x.malzeme))+'</b> '+esc(r?r[4]:'')+' <span class="st">'+esc(d)+(ek?' · '+esc(ek):'')+'</span><small>'+(r?esc('Bar_Kod: '+r[2]+' · '+r[3]+(r[5]?' · '+r[5]:'')+' · '+(r[6]||'')+' '+(r[7]||'')+' · Zimmet: '+(r[11]||'')+' · Yer: '+(r[9]||'')):esc(x.yer+' · '+x.tarih))+'</small></div>'};
+ if(!fiz){const kay=tum?bek:(yerKume(y)||[]);const tar=new Map(),gor=new Map();for(const k of kayit){const s=duzelt(k.sicil);if(!s)continue;if(!tar.has(norm(k.yer)+'|'+s))tar.set(norm(k.yer)+'|'+s,k.tarih||'');if(!gor.has(s))gor.set(s,k.yer)}
   for(const r of kay){let d,c;if(tar.has(norm(r[9])+'|'+r[0])){d='SAYILDI';c='say'}else if(gor.has(r[0])){d='BAŞKA YERDE: '+gor.get(r[0]);c='kfaz'}else{d='SAYILMADI';c='plain'}
-   if(df!=='TÜMÜ'&&!(df==='BAŞKA YERDE'?d.startsWith('BAŞKA'):d===df))continue;h+=satir(r,d,c)}}
+   if(df!=='TÜMÜ'&&!(df==='BAŞKA YERDE'?d.startsWith('BAŞKA'):d===df))continue;h+=satir(r,d,c,null,d==='SAYILDI'?tar.get(norm(r[9])+'|'+r[0]):'')}}
  else{for(const k of kayit){if(!tum&&norm(k.yer)!==n)continue;const d=ds.get(k.kimlik);if(!d.t||d.t==='—')continue;if(df!=='TÜMÜ'&&!(df==='FAZLA (hepsi)'?d.t.startsWith('FAZLA'):d.t===df))continue;
    h+=satir(d.r,d.t,d.t==='YERİNDE'?'say':d.t==='MÜKERRER'?'kmuk':d.t.startsWith('FAZLA')?'kfaz':'yer',k)}}
  $('kyS').textContent='Kayıt: '+say+(say>500?' (ilk 500 gösteriliyor)':'');$('yD').innerHTML=h||'<div class="msg">Kayıt yok.</div>'}
@@ -936,7 +936,7 @@ async function denetimOku(){if(!hesap||!navigator.onLine||dnBusy)return null;dnB
  catch(e){dnBusy=false;dnSon={hata:e.message,eksik:[]};dnCiz();return null}}
 function dnCiz(){const d=dnSon,S=$('dnS'),U=$('dnU'),R=$('dnR');if(!d||!S)return;
  if(d.hata){S.textContent='Denetlenemedi: '+d.hata;return}
- if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 28) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
+ if(d.yok){S.textContent='Telefonda '+d.toplam+' kayıt var ('+d.gitti+' gönderilmiş, '+d.bek+' bekliyor). Excel henüz alındı listesi yazmadı: Excel (Sürüm 29) açıkken ilk kayıtları alınca oluşur.';U.classList.add('hide');R.classList.add('hide');return}
  S.innerHTML='Telefonda <b>'+d.toplam+'</b> kayıt · gönderilen <b>'+d.gitti+'</b> · Excel\'in aldığı <b>'+d.al+'</b> · yolda <b>'+d.yolda+'</b> · telefonda bekleyen <b>'+d.bek+'</b> · <b style="color:'+(d.eksik.length?'#b3261e':'#1b7a3d')+'">EKSİK '+d.eksik.length+'</b><br><small>Excel listesi: '+(d.zaman?dnZ(d.zaman):'-')+'</small>'+(d.eksik.length?'<br><small>'+d.eksik.slice(0,8).map(k=>esc((k.sicil||k.malzeme||'?')+' ('+k.yer+')')).join(', ')+(d.eksik.length>8?' …':'')+'</small>':'');
  R.classList.toggle('hide',!d.eksik.length);U.classList.toggle('hide',!d.eksik.length);U.textContent=d.eksik.length?'⚠ '+d.eksik.length+' kayıt Excel\'e ulaşmamış görünüyor: Ayarlar > Aktarma denetimi':''}
 async function denetimYeniden(){const d=dnSon;if(!d||!d.eksik||!d.eksik.length)return;if(!confirm(d.eksik.length+' eksik kayıt yeniden gönderilsin mi? (Excel aynı kayıt iki kez alınırsa ikincisini atlar.)'))return;

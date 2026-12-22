@@ -81,6 +81,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 <main>
 <!-- ============ FİZİKİ SAHA SAYIM ============ -->
 <section id="s-say" class="on">
+ <div class="row" style="margin-bottom:8px"><button class="b g" id="urunAraGit" type="button">🔎 Ürün arama (sicil · malzeme adı · yer/kişi) ▸</button></div>
  <div class="card hide" id="girBan" style="border-color:#e0a800"><div class="msg er">⚠ Microsoft girişi yok: kayıtlar, resim/video ve listeler OneDrive'a gitmez.</div><button class="b" id="girBanB" type="button">Giriş yap</button></div>
  <div class="card">
   <label>SAYIM YERİ / KİŞİ ►</label>
@@ -192,7 +193,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 <div class="cam hide" id="camK"><div class="hd" id="camH">Barkodu çerçeveye getirin</div><div class="bn hide" id="camB"></div><video id="camV" playsinline muted></video><div class="cb"><button class="b g" id="camS">Sürekli: AÇIK</button><button class="b g" id="camT">🔦 Fener</button><button class="b g" id="camZ">🔍 Yakın: 1x</button><button class="b g" id="camF">📸 Fotoğraf çek ve oku</button><input type="file" id="camI" accept="image/*" capture="environment" style="display:none"><button class="b r" id="camX">Kapat</button></div></div>
 <nav>
  <button data-s="s-say" class="on"><b>▦</b>Sayım</button><button data-s="s-oz"><b>◔</b>Özet</button><button data-s="s-yer"><b>⌂</b>Yerler</button>
- <button data-s="s-ur"><b>☰</b>Ürün/Sorgu</button><button data-s="s-kay"><b>⇅</b>Kayıt</button><button data-s="s-pano"><b>▤</b>Pano</button><button data-s="s-ay"><b>⚙</b>Ayar</button>
+ <button data-s="s-ur"><b>☰</b>Ürün arama</button><button data-s="s-kay"><b>⇅</b>Kayıt</button><button data-s="s-pano"><b>▤</b>Pano</button><button data-s="s-ay"><b>⚙</b>Ayar</button>
 </nav>
 <script>
 'use strict';
@@ -227,7 +228,7 @@ const kvS=(k,v)=>new Promise(r=>{const q=st('kv','readwrite').put(v,k);q.onsucce
 // ---------- veri ----------
 let kayit=[];            // tüm kayıtlar (zaman sıralı)
 let yerler=[],malzemeler=[],notlar=NOT0.slice(),bek=[],anah=new Map(),barm=new Map(),yerSet=new Map();
-function araListe(){const f=(id,arr)=>{const u=[...new Set(arr.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));$(id).innerHTML=u.map(v=>'<option value="'+esc(v)+'">').join('')};try{f('dlSic',bek.map(x=>x[1]||x[0]));f('dlAd',bek.map(x=>x[4]));f('dlYer',bek.flatMap(x=>[x[9],x[11]]))}catch(e){}}
+function araListe(){const f=(id,arr)=>{const mp=new Map();arr.forEach(x=>{const t=String(x||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();if(!t)return;const k=norm(t),o=mp.get(k);if(!o||(o===o.toLocaleUpperCase('tr')&&t!==t.toLocaleUpperCase('tr')))mp.set(k,t)});const u=[...mp.values()].sort((a,b)=>a.localeCompare(b,'tr'));$(id).innerHTML=u.map(v=>'<option value="'+esc(v)+'">').join('')};try{f('dlSic',bek.map(x=>x[1]||x[0]));f('dlAd',bek.map(x=>x[4]));f('dlYer',bek.flatMap(x=>[x[9],x[11]]))}catch(e){}}
 function indeksle(){anah=new Map();barm=new Map();yerSet=new Map();
  for(const r of bek){anah.set(r[0],r);if(r[2]){(barm.get(r[2])||barm.set(r[2],[]).get(r[2])).push(r)}
   const ns=new Set();for(const y of [r[9],kurum(r[11])?'':r[11]]){if(y)ns.add(norm(y))}for(const n of ns){if(!n)continue;(yerSet.get(n)||yerSet.set(n,[]).get(n)).push(r)}}araListe()}
@@ -996,7 +997,7 @@ function yapistir(id,sonra){const el=$(id);const ver=t=>{const v=panoTemiz(t);if
  if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(ver).catch(()=>{el.focus();el.select();$('mesaj').className='msg';$('mesaj').textContent='Kutuya uzun basıp "Yapıştır" deyin.'});
  else{el.focus();$('mesaj').textContent='Kutuya uzun basıp "Yapıştır" deyin.'}}
 for(const id of ['sicil','sq'])$(id).addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');e.preventDefault();const v=panoTemiz(t);const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))});
-$('yap').onclick=()=>yapistir('sicil');$('yapQ').onclick=()=>yapistir('sq');
+$('yap').onclick=()=>yapistir('sicil');$('urunAraGit').onclick=()=>{document.querySelector('nav button[data-s=s-ur]').click();geriGoster('s-say');window.scrollTo(0,0);setTimeout(()=>{try{$('sq').focus()}catch(e){}},50)};$('yapQ').onclick=()=>yapistir('sq');
 setTimeout(kamHazirla,800);
 $('kam').onclick=()=>camAc();
 $('camX').onclick=camKapat;$('camS').onclick=()=>{cam.sur=!cam.sur;$('camS').textContent='Sürekli: '+(cam.sur?'AÇIK':'KAPALI')};

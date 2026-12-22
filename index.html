@@ -145,7 +145,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div class="msg" id="urYer"></div><div class="msg" id="urSt"></div>
   <h3 style="margin-top:10px">Tür (Bar_Kod) bazında</h3><div id="urT" style="overflow-x:auto"></div>
   <details><summary>Açıklama (toplam)</summary><div id="urA"></div></details></div>
- <div class="card" id="cSorgu"><h3>Malzeme sorgu</h3><input id="sq" class="giris" placeholder="Sicil no / barkod okutun ya da marka, model, cins, kişi/yer yazın" autocomplete="off"><div class="row"><button class="b g" id="yapQ">📋 Yapıştır</button></div><div id="sqK" class="kv"></div><div id="sqS"></div></div>
+ <div class="card" id="cSorgu"><h3>Ürün arama</h3><input id="sq" class="giris" placeholder="Sicil no / barkod (baştan eşleşir: 255…)" autocomplete="off" list="dlSic"><input id="sqA" class="giris" placeholder="Malzeme adı (cins, marka, model…)" autocomplete="off" list="dlAd" style="margin-top:6px"><input id="sqY" class="giris" placeholder="Yer / kişi" autocomplete="off" list="dlYer" style="margin-top:6px"><datalist id="dlSic"></datalist><datalist id="dlAd"></datalist><datalist id="dlYer"></datalist><div class="row"><button class="b g" id="yapQ">📋 Yapıştır</button><button class="b" id="tmzQ">Temizle</button></div><div id="sqK" class="kv"></div><div id="sqS"></div></div>
 </section>
 <!-- ============ KAYITLAR / GÖNDER ============ -->
 <section id="s-kay">
@@ -227,9 +227,10 @@ const kvS=(k,v)=>new Promise(r=>{const q=st('kv','readwrite').put(v,k);q.onsucce
 // ---------- veri ----------
 let kayit=[];            // tüm kayıtlar (zaman sıralı)
 let yerler=[],malzemeler=[],notlar=NOT0.slice(),bek=[],anah=new Map(),barm=new Map(),yerSet=new Map();
+function araListe(){const f=(id,arr)=>{const u=[...new Set(arr.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));$(id).innerHTML=u.map(v=>'<option value="'+esc(v)+'">').join('')};try{f('dlSic',bek.map(x=>x[1]||x[0]));f('dlAd',bek.map(x=>x[4]));f('dlYer',bek.flatMap(x=>[x[9],x[11]]))}catch(e){}}
 function indeksle(){anah=new Map();barm=new Map();yerSet=new Map();
  for(const r of bek){anah.set(r[0],r);if(r[2]){(barm.get(r[2])||barm.set(r[2],[]).get(r[2])).push(r)}
-  const ns=new Set();for(const y of [r[9],kurum(r[11])?'':r[11]]){if(y)ns.add(norm(y))}for(const n of ns){if(!n)continue;(yerSet.get(n)||yerSet.set(n,[]).get(n)).push(r)}}}
+  const ns=new Set();for(const y of [r[9],kurum(r[11])?'':r[11]]){if(y)ns.add(norm(y))}for(const n of ns){if(!n)continue;(yerSet.get(n)||yerSet.set(n,[]).get(n)).push(r)}}araListe()}
 function ayr(l){return String(l||'').replace(/^﻿/,'').replace(/\r/g,'').split('\n').filter(x=>x.trim()!=='')}
 let har=new Map();
 function hareketKur(t){har=new Map();for(const l of ayr(t)){const p=l.split('\t');if(p.length<3||!p[0])continue;(har.get(p[0])||har.set(p[0],[]).get(p[0])).push({t:p[1],y:p[2],i:p[3]||'',f:p[4]||''})}
@@ -396,19 +397,29 @@ function urunSayfa(){$('uYT').classList.toggle('hide',!$('uY').value);const y=ye
  $('urT').innerHTML='<table class="t"><tr><th>Bar_Kod</th><th>Açıklama</th><th>Cinsi</th><th>Ek Özellik</th><th>Marka</th><th>Model</th><th>Adet</th></tr>'+[...gb.values()].sort((a,b)=>b.n-a.n).slice(0,500).map(g=>'<tr><td data-cp="'+esc(g.x.b)+'" style="cursor:pointer">'+esc(g.x.b)+'</td><td>'+esc(g.x.a)+'</td><td>'+esc(g.x.c)+'</td><td>'+esc(g.x.e)+'</td><td>'+esc(g.x.m)+'</td><td>'+esc(g.x.o)+'</td><td>'+g.n+'</td></tr>').join('')+'</table>';
  $('urA').innerHTML='<table class="t"><tr><th>Açıklama (toplam)</th><th>Adet</th></tr>'+la.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>'}
 $('uK').onchange=urunSayfa;$('notAc').onclick=()=>{notZorla=true;onizle();$('not').focus()};$('yOnce').onclick=()=>yerGit(-1);$('ySonra').onclick=()=>yerGit(1);$('ySay').onclick=yerSayilmamis;$('kalanGit').onclick=()=>document.querySelector('nav button[data-s=s-oz]').click();$('nokOkut').onclick=()=>{document.querySelector('nav button[data-s=s-say]').click();$('sicil').value='';$('sicil').focus()};$('uY').addEventListener('input',urunSayfa);$('uYT').onclick=()=>{$('uY').value=yerAdi();urunSayfa()};$('kyY').addEventListener('input',kyListe);$('kyYT').onclick=()=>{$('kyY').value=yerAdi();kyListe()};
-function sorgu(){const raw=$('sq').value,s=duzelt(raw);if(!raw.trim()){$('sqK').innerHTML='';$('sqS').innerHTML='';return}
- const r=anah.get(s)||(barm.get(s)||[])[0];
- if(r){$('sqK').innerHTML=kartHtml(r);
+function sorgu(){const raw=$('sq').value,s=duzelt(raw),ad=$('sqA').value.trim(),yr=$('sqY').value.trim();
+ if(!raw.trim()&&!ad&&!yr){$('sqK').innerHTML='';$('sqS').innerHTML='';return}
+ const r=raw.trim()&&s?(anah.get(s)||(barm.get(s)||[])[0]):null;
+ if(r&&!ad&&!yr){$('sqK').innerHTML=kartHtml(r);
   $('sqS').innerHTML=kayit.filter(k=>duzelt(k.sicil)===s).map(k=>'<div class="it plain" data-cp="'+esc(k.sicil)+'">Sayımda okutuldu: <b>'+esc(k.yer)+'</b><small>'+k.tarih+' '+k.saat+(k.not?' · '+esc(k.not):'')+'</small></div>').join('');return}
- // sicil bulunamadı: metin araması (cins, marka, model, açıklama, kişi/yer, not, malzeme adı)
- const qs=norm(raw).split(' ').filter(w=>w.length>0);if(!qs.length){$('sqK').innerHTML='';$('sqS').innerHTML='';return}
- const bul=[];for(const x of bek){const m=norm([x[3],x[4],x[5],x[6],x[7],x[9],x[11]].join(' '));if(qs.every(w=>m.includes(w))){bul.push(x);if(bul.length>=60)break}}
- const sk=[];for(const k of kayit){const m=norm([k.malzeme,k.not,k.yer].join(' '));if(qs.every(w=>m.includes(w))){sk.push(k);if(sk.length>=30)break}}
- if(!bul.length&&!sk.length){$('sqK').innerHTML='<span class="msg">Sicil ve metin olarak bulunamadı.</span>';$('sqS').innerHTML='';return}
- $('sqK').innerHTML='<span class="msg">Sicil bulunamadı; metinle eşleşen '+bul.length+(bul.length>=60?'+':'')+' kayıt. Birine dokunun:</span>';
+ const U=String(s||'').toUpperCase();let tam=!!r,onek=false,adx=ad,genel=false;
+ if(raw.trim()&&U&&!tam)onek=bek.some(x=>String(x[0]).toUpperCase().startsWith(U));
+ const sic=!!(raw.trim()&&U&&(tam||onek));
+ if(raw.trim()&&!sic){adx=(raw.trim()+' '+ad).trim();genel=!yr}
+ const qa=norm(adx).split(' ').filter(Boolean),qy=norm(yr).split(' ').filter(Boolean);
+ let hit=bek.filter(x=>{if(sic){const k=String(x[0]).toUpperCase();if(tam?k!==(r?String(r[0]).toUpperCase():U):!k.startsWith(U))return false}
+  if(qa.length){const m=norm([x[3],x[4],x[5],x[6],x[7]].concat(genel?[x[9],x[11]]:[]).join(' '));if(!qa.every(w=>m.includes(w)))return false}
+  if(qy.length){const m=norm([x[9],x[11]].join(' '));if(!qy.every(w=>m.includes(w)))return false}
+  return true});
+ const sk0=x=>sic?String(x[0]).toUpperCase():norm([x[4],x[6],x[7]].join(' '))+'|'+norm(x[9]||'')+'|'+x[0];
+ hit=hit.map(x=>[sk0(x),x]).sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:0).map(p=>p[1]);
+ const tot=hit.length,bul=hit.slice(0,200);
+ const sk=[];if(!sic){const qq=qa.concat(qy);for(const k of kayit){const m=norm([k.malzeme,k.not,k.yer].join(' '));if(qq.every(w=>m.includes(w))){sk.push(k);if(sk.length>=30)break}}}
+ if(!tot&&!sk.length){$('sqK').innerHTML='<span class="msg">Eşleşen kayıt bulunamadı.</span>';$('sqS').innerHTML='';return}
+ $('sqK').innerHTML=(tam&&r?kartHtml(r):'')+'<span class="msg">'+tot+' kayıt eşleşti'+(tot>200?' (ilk 200 gösteriliyor, aramayı daraltın)':'')+'. Birine dokunun:</span>';
  $('sqS').innerHTML=bul.map(x=>'<div class="it plain" data-sq="'+esc(x[1]||x[0])+'"><b>'+esc(x[1]||x[0])+'</b> '+esc((x[4]||'')+' '+(x[6]||'')+' '+(x[7]||''))+'<small>'+esc((x[9]||'')+(x[11]?' · '+x[11]:''))+'</small></div>').join('')+
   (sk.length?'<div class="msg" style="margin-top:8px">Sayımda notu / malzeme adı eşleşenler:</div>'+sk.map(k=>'<div class="it plain"'+(k.sicil?' data-sq="'+esc(k.sicil)+'"':'')+'><b>'+esc(k.malzeme||k.sicil)+'</b><small>'+esc(k.yer)+' · '+k.tarih+' '+k.saat+(k.not?' · '+esc(k.not):'')+'</small></div>').join(''):'')}
-document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-sq]');if(q){$('sq').value=q.dataset.sq;sorgu()}});
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-sq]');if(q){$('sq').value=q.dataset.sq;$('sqA').value='';$('sqY').value='';sorgu()}});
 // ---------- kayıt satırları ----------
 function satir(k,d,sil){return '<div class="it '+(d.c==='ok'?'':d.c)+'"'+(k.sicil?' data-cp="'+esc(k.sicil)+'"':'')+'>'+(sil&&k.durum!=='gitti'?'<button class="x" data-sil="'+k.kimlik+'">×</button>':'')+(sil?'<button class="x" data-dz="'+k.kimlik+'" style="font-size:16px;margin-right:10px;color:var(--ac)">✎</button>':'')+'<b>'+esc(k.sicil||k.malzeme)+'</b> '+esc(d.t)+' <span class="msg">'+(k.durum==='gitti'?'✓':k.durum==='hata'?'⚠ hata':'⏳')+'</span><small>'+esc(k.yer)+' · '+k.tarih+' '+k.saat+(k.not?' · '+esc(k.not):'')+(d.r?' · '+esc(d.r[4]):'')+'</small></div>'}
 function liste(){const ds=hesaplaTum();const sr=[...kayit].sort((a,b)=>a.kimlik<b.kimlik?1:-1);
@@ -989,7 +1000,7 @@ $('yap').onclick=()=>yapistir('sicil');$('yapQ').onclick=()=>yapistir('sq');
 setTimeout(kamHazirla,800);
 $('kam').onclick=()=>camAc();
 $('camX').onclick=camKapat;$('camS').onclick=()=>{cam.sur=!cam.sur;$('camS').textContent='Sürekli: '+(cam.sur?'AÇIK':'KAPALI')};
-$('sq').addEventListener('input',sorgu);$('ara').addEventListener('input',liste);
+$('sq').addEventListener('input',sorgu);$('sqA').addEventListener('input',sorgu);$('sqY').addEventListener('input',sorgu);$('tmzQ').onclick=()=>{$('sq').value='';$('sqA').value='';$('sqY').value='';sorgu();$('sq').focus()};$('ara').addEventListener('input',liste);
 window.addEventListener('online',()=>{gonder(false);medKyGonder(false);dzGonder(false);etGonder(false);cihazBildir(true)});setInterval(()=>{gonder(false);medKyGonder(false);dzGonder(false);etGonder(false);cihazBildir(false)},60000);setTimeout(()=>cihazBildir(true),4000);setTimeout(exAyarOku,4500);$('girBanB').onclick=()=>$('giris').click();
 (async()=>{$('ru').textContent=location.origin+location.pathname.replace(/index\.html$/,'');
  $('oto').checked=!!LS.get('oto2',true);$('otoSn').value=otoSn();$('cihaz').value=LS.get('cihaz','');$('cid').value=LS.get('cid','');$('kok').value=LS.get('kok','Sayım İşlemleri/Mobil');$('rk').value=LS.get('resimK','Sayım İşlemleri/Sayım Fotografları');$('vk').value=LS.get('videoK','Sayım İşlemleri/Sayım Videoları');

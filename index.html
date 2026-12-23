@@ -145,6 +145,8 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div class="msg" id="urYer"></div><div class="msg" id="urSt"></div>
   <h3 style="margin-top:10px">Tür (Bar_Kod) bazında</h3><div id="urT" style="overflow-x:auto"></div>
   <details><summary>Açıklama (toplam)</summary><div id="urA"></div></details></div>
+</section>
+<section id="s-ara">
  <div class="card" id="cSorgu"><h3>Ürün arama</h3><input id="sq" class="giris" placeholder="Sicil no / barkod (baştan eşleşir: 255…)" autocomplete="off" list="dlSic"><input id="sqA" class="giris" placeholder="Malzeme adı (cins, marka, model…)" autocomplete="off" list="dlAd" style="margin-top:6px"><input id="sqY" class="giris" placeholder="Yer / kişi" autocomplete="off" list="dlYer" style="margin-top:6px"><datalist id="dlSic"></datalist><datalist id="dlAd"></datalist><datalist id="dlYer"></datalist><div class="row"><button class="b g" id="yapQ">📋 Yapıştır</button><button class="b" id="tmzQ">Temizle</button></div><div id="sqK" class="kv"></div><div id="sqS"></div></div>
 </section>
 <!-- ============ KAYITLAR / GÖNDER ============ -->
@@ -192,7 +194,7 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
 <div class="cam hide" id="camK"><div class="hd" id="camH">Barkodu çerçeveye getirin</div><div class="bn hide" id="camB"></div><video id="camV" playsinline muted></video><div class="cb"><button class="b g" id="camS">Sürekli: AÇIK</button><button class="b g" id="camT">🔦 Fener</button><button class="b g" id="camZ">🔍 Yakın: 1x</button><button class="b g" id="camF">📸 Fotoğraf çek ve oku</button><input type="file" id="camI" accept="image/*" capture="environment" style="display:none"><button class="b r" id="camX">Kapat</button></div></div>
 <nav>
  <button data-s="s-say" class="on"><b>▦</b>Sayım</button><button data-s="s-oz"><b>◔</b>Özet</button><button data-s="s-yer"><b>⌂</b>Yerler</button>
- <button data-s="s-ur"><b>☰</b>Ürün arama</button><button data-s="s-kay"><b>⇅</b>Kayıt</button><button data-s="s-pano"><b>▤</b>Pano</button><button data-s="s-ay"><b>⚙</b>Ayar</button>
+ <button data-s="s-ur"><b>☰</b>Ürün</button><button data-s="s-ara"><b>🔎</b>Arama</button><button data-s="s-kay"><b>⇅</b>Kayıt</button><button data-s="s-pano"><b>▤</b>Pano</button><button data-s="s-ay"><b>⚙</b>Ayar</button>
 </nav>
 <script>
 'use strict';
@@ -228,14 +230,14 @@ const kvS=(k,v)=>new Promise(r=>{const q=st('kv','readwrite').put(v,k);q.onsucce
 let kayit=[];            // tüm kayıtlar (zaman sıralı)
 let yerler=[],malzemeler=[],notlar=NOT0.slice(),bek=[],anah=new Map(),barm=new Map(),yerSet=new Map();
 function araListe(){const f=(id,arr,lim)=>{const mp=new Map();arr.forEach(x=>{const t=String(x||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();if(!t)return;const k=norm(t),o=mp.get(k);if(!o||(o===o.toLocaleUpperCase('tr')&&t!==t.toLocaleUpperCase('tr')))mp.set(k,t)});let u=[...mp.values()].sort((a,b)=>a.localeCompare(b,'tr'));if(lim&&u.length>lim)u=u.slice(0,lim);$(id).innerHTML=u.map(v=>'<option value="'+esc(v)+'">').join('')};
- try{const U=String(duzelt($('sq').value)||'').toUpperCase(),qa=norm($('sqA').value).split(' ').filter(Boolean),qy=norm($('sqY').value).split(' ').filter(Boolean);
+ try{const U=String(duzelt($('sq').value)||'').toUpperCase(),qa=norm($('sqA').value).split(' ').filter(Boolean),qy=norm($('sqY').value)==='TUM YERLER'?[]:norm($('sqY').value).split(' ').filter(Boolean);
  const usS=!!U&&bek.some(x=>String(x[0]).toUpperCase().startsWith(U));
  const okS=x=>!usS||String(x[0]).toUpperCase().startsWith(U);
  const okA=x=>!qa.length||(m=>qa.every(w=>m.includes(w)))(norm([x[3],x[4],x[5],x[6],x[7]].join(' ')));
  const okY=x=>!qy.length||(m=>qy.every(w=>m.includes(w)))(norm([x[9],x[11]].join(' ')));
  f('dlSic',bek.filter(x=>okS(x)&&okA(x)&&okY(x)).map(x=>x[0]),300);
  f('dlAd',bek.filter(x=>okS(x)&&okY(x)).map(x=>x[4]));
- f('dlYer',bek.filter(x=>okS(x)&&okA(x)).flatMap(x=>[x[9],x[11]]))}catch(e){}}
+ f('dlYer',['TÜM YERLER'].concat(bek.filter(x=>okS(x)&&okA(x)).flatMap(x=>[x[9],x[11]])))}catch(e){}}
 let aralT=0;function araListeGec(){clearTimeout(aralT);aralT=setTimeout(araListe,300)}
 function indeksle(){anah=new Map();barm=new Map();yerSet=new Map();
  for(const r of bek){anah.set(r[0],r);if(r[2]){(barm.get(r[2])||barm.set(r[2],[]).get(r[2])).push(r)}
@@ -406,8 +408,8 @@ function urunSayfa(){$('uYT').classList.toggle('hide',!$('uY').value);const y=ye
  $('urT').innerHTML='<table class="t"><tr><th>Bar_Kod</th><th>Açıklama</th><th>Cinsi</th><th>Ek Özellik</th><th>Marka</th><th>Model</th><th>Adet</th></tr>'+[...gb.values()].sort((a,b)=>b.n-a.n).slice(0,500).map(g=>'<tr><td data-cp="'+esc(g.x.b)+'" style="cursor:pointer">'+esc(g.x.b)+'</td><td>'+esc(g.x.a)+'</td><td>'+esc(g.x.c)+'</td><td>'+esc(g.x.e)+'</td><td>'+esc(g.x.m)+'</td><td>'+esc(g.x.o)+'</td><td>'+g.n+'</td></tr>').join('')+'</table>';
  $('urA').innerHTML='<table class="t"><tr><th>Açıklama (toplam)</th><th>Adet</th></tr>'+la.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>'}
 $('uK').onchange=urunSayfa;$('notAc').onclick=()=>{notZorla=true;onizle();$('not').focus()};$('yOnce').onclick=()=>yerGit(-1);$('ySonra').onclick=()=>yerGit(1);$('ySay').onclick=yerSayilmamis;$('kalanGit').onclick=()=>document.querySelector('nav button[data-s=s-oz]').click();$('nokOkut').onclick=()=>{document.querySelector('nav button[data-s=s-say]').click();$('sicil').value='';$('sicil').focus()};$('uY').addEventListener('input',urunSayfa);$('uYT').onclick=()=>{$('uY').value=yerAdi();urunSayfa()};$('kyY').addEventListener('input',kyListe);$('kyYT').onclick=()=>{$('kyY').value=yerAdi();kyListe()};
-function sorgu(){const raw=$('sq').value,s=duzelt(raw),ad=$('sqA').value.trim(),yr=$('sqY').value.trim();
- if(!raw.trim()&&!ad&&!yr){$('sqK').innerHTML='';$('sqS').innerHTML='';return}
+function sorgu(){const raw=$('sq').value,s=duzelt(raw),ad=$('sqA').value.trim(),yr0=$('sqY').value.trim(),tum=norm(yr0)==='TUM YERLER',yr=tum?'':yr0;
+ if(!raw.trim()&&!ad&&!yr&&!tum){$('sqK').innerHTML='';$('sqS').innerHTML='';return}
  const r=raw.trim()&&s?(anah.get(s)||(barm.get(s)||[])[0]):null;
  if(r&&!ad&&!yr){$('sqK').innerHTML=kartHtml(r);
   $('sqS').innerHTML=kayit.filter(k=>duzelt(k.sicil)===s).map(k=>'<div class="it plain" data-cp="'+esc(k.sicil)+'">Sayımda okutuldu: <b>'+esc(k.yer)+'</b><small>'+k.tarih+' '+k.saat+(k.not?' · '+esc(k.not):'')+'</small></div>').join('');return}
@@ -653,8 +655,8 @@ $('sifir').onclick=async()=>{const y=yerAdi();if(!y)return;if(!confirm(y+' için
 document.addEventListener('click',async e=>{const s=e.target.dataset&&e.target.dataset.sil;if(s&&confirm('Bu kayıt silinsin mi?')){await dbSil(s);kayit=kayit.filter(k=>k.kimlik!==s);hepsi()}});
 // ---------- genel ----------
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{geriGizle();document.querySelectorAll('nav button,main>section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');
- $('altbas').textContent={'s-say':'Fiziki Saha Sayım','s-oz':'Sayım Özeti / Kalan Ürün','s-yer':'Yerler / Kişiler · Kişi/Yer Listesi','s-ur':'Ürün Özeti · Malzeme Sorgu','s-kay':'Kayıtlar','s-pano':'Asistan · Pano','s-ay':'Ayarlar'}[b.dataset.s];
- if(b.dataset.s==='s-pano')panoCiz();if(b.dataset.s==='s-oz')ozetSayfa();if(b.dataset.s==='s-ur')urunSayfa();if(b.dataset.s==='s-yer'){yerlerSayfa();kyListe()}if(b.dataset.s==='s-say')$('sicil').focus();liste();window.scrollTo(0,0)});
+ $('altbas').textContent={'s-say':'Fiziki Saha Sayım','s-oz':'Sayım Özeti / Kalan Ürün','s-yer':'Yerler / Kişiler · Kişi/Yer Listesi','s-ur':'Ürün Özeti','s-ara':'Ürün Arama (sicil · ad · yer/kişi)','s-kay':'Kayıtlar','s-pano':'Asistan · Pano','s-ay':'Ayarlar'}[b.dataset.s];
+ if(b.dataset.s==='s-pano')panoCiz();if(b.dataset.s==='s-oz')ozetSayfa();if(b.dataset.s==='s-ur')urunSayfa();if(b.dataset.s==='s-ara')setTimeout(()=>{try{$('sq').focus()}catch(e){}},50);if(b.dataset.s==='s-yer'){yerlerSayfa();kyListe()}if(b.dataset.s==='s-say')$('sicil').focus();liste();window.scrollTo(0,0)});
 $('ekle').onclick=ekle;$('temizle').onclick=()=>{for(const i of['sicil','ad','not'])$(i).value='';onizle();$('sicil').focus()};$('gd').onclick=()=>{$('sicil').value='';onizle();$('sicil').focus()};
 $('yTem').onclick=()=>{$('yer').value='';LS.set('sonYer','');hepsi();$('yer').focus()};
 document.addEventListener('click',e=>{if(e.target.id==='kfT'){e.preventDefault();kfil={yer:'',durum:''};liste()}});
@@ -1005,7 +1007,7 @@ function yapistir(id,sonra){const el=$(id);const ver=t=>{const v=panoTemiz(t);if
  if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(ver).catch(()=>{el.focus();el.select();$('mesaj').className='msg';$('mesaj').textContent='Kutuya uzun basıp "Yapıştır" deyin.'});
  else{el.focus();$('mesaj').textContent='Kutuya uzun basıp "Yapıştır" deyin.'}}
 for(const id of ['sicil','sq'])$(id).addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');e.preventDefault();const v=panoTemiz(t);const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))});
-$('yap').onclick=()=>yapistir('sicil');$('urunAraGit').onclick=()=>{document.querySelector('nav button[data-s=s-ur]').click();geriGoster('s-say');window.scrollTo(0,0);setTimeout(()=>{try{$('sq').focus()}catch(e){}},50)};$('yapQ').onclick=()=>yapistir('sq');
+$('yap').onclick=()=>yapistir('sicil');$('urunAraGit').onclick=()=>{document.querySelector('nav button[data-s=s-ara]').click();geriGoster('s-say');window.scrollTo(0,0);setTimeout(()=>{try{$('sq').focus()}catch(e){}},50)};$('yapQ').onclick=()=>yapistir('sq');
 setTimeout(kamHazirla,800);
 $('kam').onclick=()=>camAc();
 $('camX').onclick=camKapat;$('camS').onclick=()=>{cam.sur=!cam.sur;$('camS').textContent='Sürekli: '+(cam.sur?'AÇIK':'KAPALI')};
@@ -1104,7 +1106,7 @@ setInterval(()=>{const s=$('s-say');if(s&&s.classList.contains('on')){const y=ye
 document.getElementById('geriB').onclick=()=>{const s=geriS||'s-say';geriGizle();document.querySelector('nav button[data-s='+s+']').click();window.scrollTo(0,0)};
 // klavye kisayollari (harici klavye / el okuyucu): Alt+1..7 sekmeler, Esc = geri
 document.addEventListener('keydown',e=>{
- if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-7]$/.test(e.key)){const b=document.querySelectorAll('nav button')[+e.key-1];if(b){e.preventDefault();b.click();window.scrollTo(0,0)}return}
+ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-8]$/.test(e.key)){const b=document.querySelectorAll('nav button')[+e.key-1];if(b){e.preventDefault();b.click();window.scrollTo(0,0)}return}
  if(e.key==='Escape'&&geriS){e.preventDefault();document.getElementById('geriB').click()}
 });
 </script></body></html>

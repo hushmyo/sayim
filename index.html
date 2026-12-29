@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8">
-<script>(function(){var q=new URLSearchParams(location.search);if((q.get('state')||'').indexOf('eski.')===0)location.replace('eski/'+location.search)})()</script>
+<script>(function(){var q=new URLSearchParams(location.search);if((q.get('state')||'').indexOf('excelv1.')===0)location.replace('excelv1/'+location.search)})()</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.svc.ms; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
@@ -283,7 +283,7 @@ function yerAdi(){return $('yer').value.trim()}
 function yerU(){return $('uY').value.trim()||yerAdi()}
 function yerK(){return $('kyY').value.trim()||yerAdi()}
 let dzId=null,notZorla=false,sonMS='',mt=null;
-function medyaTetik(){const s=duzelt($('sicil').value).replace(/[^0-9]/g,'');if(!s||s===sonMS)return;sonMS=s;clearTimeout(mt);mt=setTimeout(()=>{if(duzelt($('sicil').value).replace(/[^0-9]/g,'')===s)medyaGoster(s,yerAdi())},500)}
+function medyaTetik(){const s=duzelt($('sicil').value).replace(/[^0-9]/g,'');if(!s||s===sonMS)return;sonMS=s;clearTimeout(mt);mt=setTimeout(()=>{if(duzelt($('sicil').value).replace(/[^0-9]/g,'')===s){md.h='sicil';medyaGoster(s,yerAdi())}},500)}
 function onizle(){const s0=duzelt($('sicil').value);const gor=new Set(kayit.filter(k=>k.kimlik!==dzId).map(k=>duzelt(k.sicil)).filter(Boolean));
  const d=durum($('sicil').value,$('ad').value,yerAdi(),gor);const n=new Date();
  $('ban').className='ban '+d.c;const ik=d.t==='MÜKERRER'?ilkOku(s0,dzId):null;$('ban').innerHTML=esc(d.t)+(d.n?'<small>'+d.n+' kayıtta aynı barkod</small>':'')+(ik?'<small>İlk okutma: '+esc(ilkMetin(ik))+'</small>':'');$('ban').classList.toggle('hide',!!d.r);
@@ -291,7 +291,7 @@ function onizle(){const s0=duzelt($('sicil').value);const gor=new Set(kayit.filt
  $('notBlok').classList.toggle('hide',gizle);$('adBlok').classList.toggle('hide',gizle);$('notAcW').classList.toggle('hide',!gizle);
  $('dzKutu').innerHTML='';$('ekle').textContent='Kaydet (Enter)';
  $('kart').innerHTML=kartHtml(d.r,d.r?[['Tarih / Saat',zamanPil(tarihTR(n)+' '+saatTR(n),d),1]].concat(ik?[['⚠ İlk okutma',ilkMetin(ik)]]:[]):[],true);medyaTetik();return d}
-function duzeltBaslat(id){const k=kayit.find(x=>x.kimlik===id);if(!k)return;dzId=id;$('yer').value=k.yer;LS.set('sonYer',k.yer);$('sicil').value=k.sicil;$('not').value=k.not||'';$('ad').value=k.malzeme||'';notZorla=true;
+function duzeltBaslat(id){const k=kayit.find(x=>x.kimlik===id);if(!k)return;dzId=id;$('yer').value=k.yer;LS.set('sonYer',k.yer);sonYerS=yerAdi();$('uY').value=sonYerS;$('kyY').value=sonYerS;sonMS='';$('sicil').value=k.sicil;$('not').value=k.not||'';$('ad').value=k.malzeme||'';notZorla=true;
  $('dzBan').classList.remove('hide');$('dzBan').innerHTML='✎ <b>Düzeltme modu:</b> '+esc(k.sicil||k.malzeme)+(k.durum==='gitti'?' kaydı Excel\'de de güncellenecek (düzeltme dosyası gönderilir). ':' kaydı güncellenecek. ')+'Değiştirip Kaydet\'e basın. <a id="dzVaz" class="lnk" style="float:none;display:inline-block;margin-left:8px">Vazgeç</a> <a id="dzIpt" class="lnk" style="float:none;display:inline-block;margin-left:8px;color:var(--er)">Kaydı iptal et</a>';hepsi();$('sicil').focus();window.scrollTo(0,0)}
 function duzeltBitir(){dzId=null;notZorla=false;$('dzBan').classList.add('hide');$('sicil').value='';$('not').value='';$('ad').value='';hepsi()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dz]');if(b){duzeltBaslat(b.dataset.dz);if($('s-oz').classList.contains('on'))sek('s-say');return}if(e.target.closest&&e.target.closest('[data-kay]')){ekle();return}if(e.target.id==='dzVaz')duzeltBitir();if(e.target.id==='dzIpt')kayitIptal()});
@@ -478,7 +478,7 @@ async function ekle(camMod){if(yerKodu($('sicil').value)!==null){const v=$('sici
  ses(d.c);$('sicil').value='';$('ad').value='';$('not').value='';notZorla=false;sonMS='';try{$('medD').open=false}catch(_){}if(d.t==='MÜKERRER'&&ik2&&norm(ik2.yer)!==norm(yer))mukUyari(ik2,sicil||ad);
  if(d.t==='YERİNDE'&&d.r){turVur=d.r[3]||'(adsız)';turVurTs=Date.now()}else turVur='';
  hepsi();$('ban').className='ban '+d.c;$('ban').innerHTML=esc(d.t);$('ban').classList.toggle('hide',!!d.r);$('kart').innerHTML=kartHtml(d.r,[['Kaydedildi',zamanPil(k.tarih+' '+k.saat,d),1]].concat(ik2?[['⚠ İlk okutma',ilkMetin(ik2)]]:[]),true);
- medyaGoster(sicil,yer);$('sicil').focus();gonder(false);if(gecSn()>0)setTimeout(()=>gonder(false),(gecSn()+2)*1000)}
+ if(sicil)md.h='sicil';medyaGoster(sicil,yer);$('sicil').focus();gonder(false);if(gecSn()>0)setTimeout(()=>gonder(false),(gecSn()+2)*1000)}
 function ses(c){try{if(navigator.vibrate)navigator.vibrate(c==='ok'?[30]:c==='muk'?[40,40,40,40,40]:[120,60,120]);
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const x=ses.x||(ses.x=new AC());if(x.state==='suspended')x.resume();
  const P={ok:{f:[880]},muk:{f:[988,740,988,740,988],w:'square',d:.09,s:.115,g:.26},faz:{f:[660,440]},yer:{f:[400,300]},tam:{f:[784,988,1319],d:.16,s:.14,g:.22}}[c];if(!P)return;
@@ -529,12 +529,12 @@ async function tara(kl,uzlar,es,jt,d,ust){const sel='id,name,folder,file,webUrl,
  while(url){let r=await fetch(url,{headers:{Authorization:'Bearer '+jt}});if(r.status===404)return null;
   if(!r.ok&&!yedek){yedek=true;url=gUrl(kl)+':/children?$top=999&$select='+sel;continue}
   if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
-  for(const o of j.value){if(o.folder){if(d<3){const a=await tara(kl+'/'+o.name,uzlar,es,jt,d+1,o.name);if(a)ad.push(a)}continue}
+  for(const o of j.value){if(o.folder){if(d<3&&o.name.toLowerCase()!=='eski'){const a=await tara(kl+'/'+o.name,uzlar,es,jt,d+1,o.name);if(a)ad.push(a)}continue}
    if(!uzlar.includes(uz(o.name)))continue;const p=es(o.name,ust);if(p>0){const t0=o.thumbnails&&o.thumbnails[0];const th=t0&&((t0.large||t0.medium||t0.small||{}).url)||'';
     ad.push({ad:o.name,url:o['@microsoft.graph.downloadUrl'],id:o.id,puan:p,klasor:kl,web:o.webUrl||'',th,tm:o.lastModifiedDateTime||''})}}
   url=j['@odata.nextLink']||null}
  ad.sort((a,b)=>b.puan-a.puan||(b.tm>a.tm?1:b.tm<a.tm?-1:0));return ad[0]||null}
-$('medD').open=LS.get('medAc',false);$('medD').addEventListener('toggle',()=>{LS.set('medAc',$('medD').open);if($('medD').open&&md.sicil+md.yer)medyaAra()});
+$('medD').open=LS.get('medAc2',true);$('medD').addEventListener('toggle',()=>{LS.set('medAc2',$('medD').open);if($('medD').open&&md.sicil+md.yer)medyaAra()});
 function medyaGoster(s,y){md.sicil=duzelt(s).replace(/[^0-9]/g,'');md.yer=normAd(y);
  if(!md.sicil&&!md.yer){$('medK').classList.add('hide');return}$('medK').classList.remove('hide');if(!md.sicil)md.h='yer';$('hSicil').disabled=!md.sicil;medyaHedef(md.h)}
 function medyaHedef(h){md.h=h;$('hSicil').className='b '+(h==='sicil'?'':'g');$('hYer').className='b '+(h==='yer'?'':'g');medyaAra()}
@@ -587,7 +587,7 @@ async function medyaSec(inp,tur){const f=inp.files&&inp.files[0];inp.value='';if
  if(!hesap||!navigator.onLine){$('medM').textContent='Kaydedildi; internet ve giriş olunca kendiliğinden gönderilecek.';return}
  $('medM').textContent='Gönderiliyor: '+ad+'…';await medKyGonder(true)}
 $('medQb').onclick=()=>{medKy.forEach(j=>j.deneme=0);medKyGonder(true)};
-$('hSicil').onclick=()=>medyaHedef('sicil');$('hYer').onclick=()=>medyaHedef('yer');
+$('hSicil').onclick=()=>medyaHedef('sicil');$('hYer').onclick=()=>{sonMS='';medyaHedef('yer')};
 $('rBtn').onclick=()=>$('rGir').click();$('vBtn').onclick=()=>$('vGir').click();$('rGir').onchange=e=>medyaSec(e.target,1);$('vGir').onchange=e=>medyaSec(e.target,2);
 // ---------- Microsoft / Graph ----------
 const TEN='organizations',AUTHB='https://login.microsoftonline.com/'+TEN+'/oauth2/v2.0',SCP='Files.ReadWrite User.Read offline_access openid profile';let hesap=null,tok=LS.get('tok',null),girisHata=LS.get('girisHata','');

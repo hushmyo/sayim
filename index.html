@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8">
-<script>(function(){var q=new URLSearchParams(location.search);if((q.get('state')||'').indexOf('surum.')===0)location.replace('s%C3%BCr%C3%BCm_V1/'+location.search)})()</script>
+<script>(function(){var q=new URLSearchParams(location.search);if((q.get('state')||'').indexOf('surum.')===0){var k='';try{k=localStorage.getItem('surumKlasor')||''}catch(e){}location.replace((/^\/[^\/]/.test(k)?k:'surum_v1/')+location.search)}})()</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.svc.ms; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
@@ -104,15 +104,15 @@ table.y td{font-size:13px}table.y tr[data-yy]{cursor:pointer}
   <div id="notBlok">
   <label>Not / Fazla Açıklama</label><div class="yw"><input id="not" class="giris" autocomplete="off" placeholder="yazın veya ▼ ile listeden seçin"><button class="xl" id="notA" type="button" title="Liste">▼</button></div><div id="notO" class="oner hide"></div>
   </div>
+<div id="adBlok">
+  <label>Malzeme Adı (elle – sicilsiz)</label><div class="yw"><input id="ad" class="giris" autocomplete="off" placeholder="yazın veya ▼ ile listeden seçin"><button class="xl" id="adA" type="button" title="Liste">▼</button></div><div id="adO" class="oner hide"></div>
+  </div>
 <div class="med hide" id="medK" style="margin:10px 0;border:1px solid var(--ln);border-radius:12px;padding:4px 10px"><details id="medD"><summary id="medS">Resim / Video</summary>
    <div class="row"><button class="b g" id="hSicil">Malzeme</button><button class="b g" id="hYer">Yer / Kişi</button></div>
    <div id="medI"></div>
    <div class="row"><button class="b g" id="rBtn">📷 Fotoğraf</button><button class="b g" id="vBtn">🎥 Video</button></div>
    <input type="file" id="rGir" accept="image/*" capture="environment" class="hide"><input type="file" id="vGir" accept="video/*" capture="environment" class="hide">
    <div class="msg" id="medM"></div><div class="msg" id="medQ"></div><button class="b g hide" id="medQb" type="button">⏳ Bekleyenleri şimdi gönder</button></details></div>
-  <div id="adBlok">
-  <label>Malzeme Adı (elle – sicilsiz)</label><div class="yw"><input id="ad" class="giris" autocomplete="off" placeholder="yazın veya ▼ ile listeden seçin"><button class="xl" id="adA" type="button" title="Liste">▼</button></div><div id="adO" class="oner hide"></div>
-  </div>
   <div style="display:flex;gap:8px;align-items:stretch;margin-top:8px"><label title="Barkod okununca bu kadar saniye içinde dokunma / yazma olmazsa kendiliğinden kaydeder (0 = hemen, en çok 120). Tik kapalıysa yalnız elle." style="display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin:0;font-weight:600"><input type="checkbox" id="oto" style="width:auto;margin:0"> Oto <input type="number" id="otoSn" min="0" max="120" step="1" inputmode="numeric" style="width:54px;padding:6px 4px;text-align:center"> sn</label><button class="b y" id="ekle" style="margin-top:0;flex:1;padding:11px;font-size:16px">Kaydet (Enter)</button></div>
   <div class="row"><button class="b g" id="temizle">Hepsini temizle</button><button class="b g" id="etYb">🏷 Etiketi yeniden bas</button></div>
   <div class="msg" id="mesaj"></div>
